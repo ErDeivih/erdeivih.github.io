@@ -1,110 +1,51 @@
 ---
 type: project
-title: OpoFuente
-description: Temario y práctica de una oposición de informática C1 con la cobertura
-  calculada desde el contenido y cada respuesta enlazada a su fuente oficial.
-tagline: Un temario y su práctica medidos por cobertura, para saber qué falta por
-  estudiar y de dónde sale cada respuesta.
-demo: https://erdeivih.github.io/opofuente-demo/
-repo: https://github.com/ErDeivih/opofuente
-image: /projects/opofuente/01-portada.png
-imageAlt: Portada de OpoFuente con las convocatorias y la cobertura del temario
-color: '#9aaacf'
+title: Opofuente
+description: Academia personal para Técnico Auxiliar de Informática y Soporte Informático de Castilla y León, con práctica y apuntes sin conexión en Android.
+tagline: Responder, entender la corrección y abrir el apartado del temario desde la misma pantalla.
+image: /projects/opofuente/tablet-temario.png
+imageAlt: Temario de Opofuente organizado por bloques en pantalla horizontal
+thumb: /projects/opofuente/thumb.png
+color: '#1e5548'
 status: active
 year: '2026'
-role: 'Proyecto personal: contenido, producto y desarrollo'
-highlight: 'Cobertura calculada desde el contenido: 17 de 40 temas completos, 23 pendientes
-  señalados y 0 temas de relleno.'
+role: 'Proyecto personal de producto, datos y desarrollo'
+highlight: '66 temas en PDF y 15.774 preguntas puntuables explicadas en el corte del 7 de diciembre de 2026.'
 tags:
-- KPIs
+- aprendizaje
 - calidad de datos
 - trazabilidad
 stack:
-- React
-- TypeScript
-- FastAPI
-- SQLite FTS5
+- JavaScript
+- Python
+- Android
+- PDF.js
+- LaTeX
 - Playwright
 order: 4
 featured: true
 captures:
-- src: /projects/opofuente/390-portada.png
-  alt: Portada de OpoFuente con la cobertura
-  caption: La portada de OpoFuente en móvil, con la cobertura calculada del temario.
-- src: /projects/opofuente/390-cobertura.png
-  alt: Mapa de cobertura del temario
-  caption: 'El mapa de cobertura a 390 px: temas completos, parciales y pendientes.'
-- src: /projects/opofuente/390-practicas.png
-  alt: Práctica de preguntas con su fuente
-  caption: 'La práctica en móvil: pregunta, respuesta y enlace a la fuente oficial.'
-thumb: /projects/opofuente/thumb.png
+- src: /projects/opofuente/tablet-temario.png
+  alt: Biblioteca organizada por programa, bloque y tema
+  caption: Cada tema reúne práctica, resumen, esquema y PDF.
+- src: /projects/opofuente/tablet-correccion.png
+  alt: Pregunta corregida a la izquierda y apartado del temario a la derecha
+  caption: La corrección y el apartado del PDF se pueden consultar juntos y sin conexión.
 ---
 
-OpoFuente es un temario de oposición de informática C1 con su práctica. No es un curso ni una app
-genérica: es el programa común de 40 temas, con un mapa de cobertura y las preguntas enlazadas a la
-fuente oficial.
+Opofuente reúne temario, preguntas y supuestos para preparar TAI y Soporte Informático de Castilla y León. La sesión de estudio gira en torno a una pregunta, su explicación y el apartado de los apuntes que permite resolver otra parecida.
 
-## Qué es, para qué sirve y qué he hecho
+## Experiencia de estudio
 
-**Qué es.** Un temario y una práctica de una oposición de informática C1, con la cobertura calculada desde el contenido y cada respuesta enlazada a su fuente oficial.
+- Selección por programa, bloque y tema, con tandas nuevas, tarjetas rápidas y repaso espaciado.
+- Corrección con razonamiento, términos y referencias. El PDF se abre junto a la pregunta en una tablet horizontal.
+- Simulacros y supuestos con contexto, preguntas explicadas y ejercicios escritos. Las sesiones de práctica se pueden retomar.
+- Aplicación Android que actualiza la biblioteca por Wi-Fi y conserva una copia para estudiar sin conexión. El progreso se guarda en el dispositivo.
 
-**Para qué sirve.** Para saber qué falta por estudiar y de dónde sale cada respuesta, en vez de fiarse de un temario sin recuento.
+## Tratamiento del material
 
-**Qué he hecho yo.** El contenido y su modelo de datos, el buscador con SQLite FTS5, la aplicación en React y FastAPI, y la demo estática publicada con el mapa de cobertura.
+El banco integra cuadernillos, plantillas, apuntes, mazos y capturas. Cada aporte se cataloga y se cruza por huella y contenido. Las claves se contrastan con el solucionario y las rectificaciones. Las preguntas ambiguas quedan identificadas para revisión. El flujo genera el banco y los índices de lectura desde datos versionados y mantiene la procedencia hasta el apartado, figura o ejercicio publicado.
 
-**Decisión que puedo señalar:** La cobertura se calcula desde el contenido real del temario, no se declara a mano: el mapa baja cuando falta un tema.
+## Estado y alcance
 
-**Qué no he hecho.** No está afiliado a ninguna administración ni sustituye a la convocatoria oficial. Faltan temas por completar y la demo no guarda progreso en un servidor.
-
-## El problema
-
-Preparar una oposición de informática C1 es estudiar un temario común de 40 temas repartido entre
-leyes, sistemas, redes y seguridad, con convocatorias distintas que comparten casi todo el programa.
-El opositor no sabe qué le falta, estudiar no es practicar y la información oficial está fuera del
-apunte.
-
-## Enfoque
-
-- **Portada** con las 12 convocatorias C1 a las que sirve el temario común, más el perfil TAI.
-- **Mapa de cobertura** de los 40 temas con dos sellos por tema: apuntes (completos, solo resumen o
-  pendiente) y práctica (con práctica o pendiente).
-- **Índice** con avance por bloque, búsqueda por código o título y filtros por apuntes y práctica.
-- **Práctica** con corrección al momento, ficha de pregunta y enlace al texto consolidado del BOE.
-- **Progreso del visitante** en el navegador, sin registro.
-
-## Datos y modelo
-
-- **Modelo:** currículo de 40 temas en 5 bloques. Cada tema declara apuntes y práctica, y el estado
-  de cobertura se **calcula desde el contenido**, no se escribe a mano.
-- **Contenido actual:** 17 temas con apuntes completos, 17 prácticas de 10 preguntas (170 preguntas)
-  y 23 temas pendientes señalados como tales.
-- **Convocatorias:** 12 convocatorias C1 en JSON, con estado (por confirmar o cerrada) y enlace
-  oficial al BOE.
-- **Trazabilidad:** cada tema tiene su fuente oficial; cada pregunta tiene respuesta razonada y,
-  cuando cita un artículo, enlace al texto consolidado.
-- **Derechos:** decisión registrada de no publicar material de academia o de terceros; solo queda
-  como referencia interna.
-
-## Qué he aprendido con este proyecto
-
-- **KPIs y métricas:** cobertura por tema y por bloque calculada desde el contenido: 17 de 40 temas,
-  23 pendientes y 0 temas «solo resumen».
-- **Calidad y depuración de datos:** estado derivado del contenido, sin filas de relleno, y enlaces
-  oficiales comprobados.
-- **Requisitos y alcance:** un temario común documentado en decisiones (D-005, D-021) en lugar de una
-  app sin límites.
-- **Informes y cuadros de mando:** mapa de cobertura con dos sellos por tema y avance por bloque.
-- **Trazabilidad de la información:** cada tema con fuente y cada pregunta con respuesta y enlace al
-  texto oficial.
-
-## Estado real
-
-**Hecho y comprobable:** demo estática publicada y funcional de principio a fin, con 20 de 20
-comprobaciones con Playwright contra la URL pública (portada, convocatorias, 40 temas, cobertura,
-sellos, búsqueda, filtros, corrección con enlace al BOE y persistencia en el navegador). 517 pruebas
-unitarias de backend y 225 de frontend, con sus comprobaciones de tipos y estilo en verde.
-
-**Pendiente:** es una demo estática, sin backend, cuentas ni sincronización: el progreso vive en el
-navegador. Quedan 23 temas por completar, la medición de sesiones reales de práctica y la app
-completa con backend en una URL pública. El temario TAI recuperado y los PDF de apoyo son referencia
-interna privada y no se publican por derechos de terceros.
+El corte del 7 de diciembre de 2026 reúne 34 temas de TAI y 32 de Soporte Informático. Contiene 15.774 preguntas de test puntuables con explicación, 100 supuestos interactivos y 40 supuestos escritos. La plataforma y los materiales actuales son de uso privado. La [demo histórica de la primera versión](https://erdeivih.github.io/opofuente-demo/) muestra el prototipo anterior de cobertura.

@@ -63,23 +63,18 @@
     ]
   },
   "opofuente": {
-    "titulo": "OpoFuente",
-    "fuente": "demo publicada, 390×844",
+    "titulo": "Opofuente",
+    "fuente": "academia actual en vista horizontal",
     "capturas": [
       {
-        "archivo": "/projects/opofuente/390-portada.png",
-        "alt": "Portada de OpoFuente con la cobertura",
-        "pie": "La portada de OpoFuente en móvil, con la cobertura calculada del temario."
+        "archivo": "/projects/opofuente/tablet-temario.png",
+        "alt": "Temario organizado por bloques",
+        "pie": "Práctica, resumen y PDF en cada tema."
       },
       {
-        "archivo": "/projects/opofuente/390-cobertura.png",
-        "alt": "Mapa de cobertura del temario",
-        "pie": "El mapa de cobertura a 390 px: temas completos, parciales y pendientes."
-      },
-      {
-        "archivo": "/projects/opofuente/390-practicas.png",
-        "alt": "Práctica de preguntas con su fuente",
-        "pie": "La práctica en móvil: pregunta, respuesta y enlace a la fuente oficial."
+        "archivo": "/projects/opofuente/tablet-correccion.png",
+        "alt": "Corrección con el apartado del PDF al lado",
+        "pie": "Vista horizontal de la corrección y la lectura durante la práctica."
       }
     ]
   },

@@ -1,111 +1,52 @@
 ---
 type: project
 lang: en
-title: OpoFuente
-description: A syllabus and practice app for a C1 IT civil-service exam, with coverage
-  calculated from the content and every answer linked to its official source.
-tagline: A syllabus and its practice measured by coverage, so you know what is left
-  to study and where each answer comes from.
-demo: https://erdeivih.github.io/opofuente-demo/
-repo: https://github.com/ErDeivih/opofuente
-image: /projects/opofuente/01-portada.png
-imageAlt: OpoFuente syllabus view with the exam blocks and topics and study progress
-  by block
-color: '#9aaacf'
+title: Opofuente
+description: A personal study platform for Spanish public-sector IT exams, with syllabus reading and offline practice on Android.
+tagline: Answer a question, understand the explanation and open the relevant section on the same screen.
+image: /projects/opofuente/tablet-temario.png
+imageAlt: The Opofuente syllabus organized by subject in landscape orientation
+thumb: /projects/opofuente/thumb.png
+color: '#1e5548'
 status: active
 year: '2026'
-role: 'Personal project: content, product and development'
-highlight: 'Coverage calculated from the content: 17 of 40 topics complete, 23 flagged
-  as pending and 0 filler topics.'
+role: 'Personal product, data and development project'
+highlight: '66 PDF topics and 15,774 scored questions with explanations in the December 7, 2026 edition.'
 tags:
-- KPIs
+- learning
 - data quality
 - traceability
 stack:
-- React
-- TypeScript
-- FastAPI
-- SQLite FTS5
+- JavaScript
+- Python
+- Android
+- PDF.js
+- LaTeX
 - Playwright
 order: 4
 featured: true
 captures:
-- src: /projects/opofuente/390-portada.png
-  alt: Portada de OpoFuente con la cobertura
-  caption: The OpoFuente home on mobile with the measured syllabus coverage.
-- src: /projects/opofuente/390-cobertura.png
-  alt: Mapa de cobertura del temario
-  caption: 'The coverage map at 390 px: complete, partial and missing topics.'
-- src: /projects/opofuente/390-practicas.png
-  alt: Práctica de preguntas con su fuente
-  caption: 'Practice on mobile: question, answer and link to the official source.'
-thumb: /projects/opofuente/thumb.png
+- src: /projects/opofuente/tablet-temario.png
+  alt: Library organized by exam programme, subject and topic
+  caption: Each topic brings together practice, a summary, an outline and the full PDF.
+- src: /projects/opofuente/tablet-correccion.png
+  alt: A corrected question on the left and the relevant PDF section on the right
+  caption: The explanation and the relevant PDF section are available together, including offline.
 ---
 
-OpoFuente is a C1 IT civil-service syllabus with its practice. It is not a course or a generic app: it
-is the common 40-topic programme, with a coverage map and questions linked to their official source.
+Opofuente brings together study notes, quizzes and practical cases for Spain's TAI and Castile and León IT support exams. A study session starts with a question and pairs the answer explanation with the notes needed to solve a related problem.
 
-## What it is, what it is for and what I built
+## Study experience
 
-**What it is.** A syllabus and practice set for a C1 computer-science civil-service exam, with coverage calculated from the content and every answer linked to its official source.
+- Practice by exam programme, subject and topic, with fresh sets, quick cards and spaced review.
+- Answer feedback with reasoning, definitions and references. In landscape tablet view, the PDF opens alongside the question.
+- Mock exams and practical cases with a scenario, explained questions and written exercises. Practice sessions can be resumed.
+- An Android application that updates the study library over Wi-Fi and keeps a copy for offline use. Progress stays on the device.
 
-**What it is for.** To know what is still missing and where each answer comes from, instead of trusting a syllabus with no count.
+## Content workflow
 
-**What I built.** The content and its data model, search with SQLite FTS5, the React and FastAPI application, and the published static demo with the coverage map.
+The question bank combines exam papers, answer keys, study notes, card decks and scans. Sources are catalogued and compared by file hash and content. Answer keys are checked against the relevant papers and corrections. Ambiguous questions are flagged for review. The workflow builds the question bank and reading indexes from versioned data and records the source of each published section, figure or exercise.
 
-**Decision I can point to:** Coverage is computed from the actual syllabus content, not declared by hand: the map goes down when a topic is missing.
+## Scope and status
 
-**What I did not do.** It is not affiliated with any public body and does not replace the official call. Topics are still missing and the demo does not store progress on a server.
-
-## The problem
-
-Preparing a C1 IT civil-service exam means studying a common 40-topic syllabus spread across law,
-systems, networks and security, with different calls that share almost the whole programme. The
-candidate does not know what is missing, studying is not practising and the official information
-sits outside the notes.
-
-## Approach
-
-- **Home page** with the 12 C1 calls served by the common syllabus, plus the TAI profile.
-- **Coverage map** of the 40 topics with two marks per topic: notes (complete, summary only or
-  pending) and practice (with practice or pending).
-- **Index** with progress by block, search by code or title and filters by notes and practice.
-- **Practice** with instant marking, a question page and a link to the consolidated BOE text.
-- **Visitor progress** stored in the browser, without an account.
-
-## Data and data model
-
-- **Model:** a curriculum of 40 topics in 5 blocks. Each topic declares notes and practice, and the
-  coverage state is **calculated from the content**, never typed by hand.
-- **Current content:** 17 topics with complete notes, 17 practice sets of 10 questions (170 questions)
-  and 23 topics explicitly flagged as pending.
-- **Calls:** 12 C1 calls in JSON, with their state (to be confirmed or closed) and an official BOE
-  link.
-- **Traceability:** each topic has its official source; each question has a reasoned answer and, when
-  it cites an article, a link to the consolidated text.
-- **Rights:** a recorded decision not to publish academy or third-party material; it stays as
-  internal reference only.
-
-## What I learned building it
-
-- **KPIs and metrics:** coverage per topic and block calculated from the content: 17 of 40 topics, 23
-  pending and 0 "summary only" topics.
-- **Data quality and debugging:** state derived from the content, with no filler rows, and checked
-  official links.
-- **Requirements and scope:** a documented common syllabus (decisions D-005 and D-021) instead of an
-  unbounded app.
-- **Reports and dashboards:** a coverage map with two marks per topic and progress by block.
-- **Information traceability:** every topic with a source and every question with an answer and a link
-  to the official text.
-
-## Real state
-
-**Done and verifiable:** the static demo is published and works end to end, passing 20 of 20 Playwright
-checks against the public URL (home, calls, 40 topics, coverage, marks, search, filters, marking with
-a BOE link and browser persistence). 517 backend unit tests and 225 frontend unit tests, with type and
-style checks green.
-
-**Pending:** it is a static demo, with no backend, accounts or sync: progress lives in the browser.
-23 topics remain, real practice sessions are not measured yet and the full app with a backend has no
-public URL. The recovered TAI syllabus and the supporting PDFs are private internal reference and are
-not published because of third-party rights.
+The December 7, 2026 edition contains 34 TAI topics and 32 IT support topics, with 15,774 scored questions with explanations, 100 interactive cases and 40 written cases. The current platform and its study materials are private. The [historical demo](https://erdeivih.github.io/opofuente-demo/) shows the earlier syllabus-coverage prototype.
