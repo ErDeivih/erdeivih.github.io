@@ -202,8 +202,8 @@ if (!existsSync(dist)) {
 {
   const r = spawnSync("python", [join(root, "scripts/analisis-datos.py"), "--comprobar"],
     { cwd: root, encoding: "utf8" });
-  if (r.error) {
-    add("cifras de análisis", "AVISO", "python no disponible: comprobación omitida, no falla");
+  if (r.error || /ModuleNotFoundError/.test(r.stderr ?? "")) {
+    add("cifras de análisis", "AVISO", "python o sus librerías no disponibles: comprobación omitida, no falla");
   } else if (r.status !== 0) {
     add("cifras de análisis", "FALLO", (r.stdout || r.stderr || "el script devolvió error").trim().split("\n").slice(-3).join(" "));
   } else if (/AVISO/.test(r.stdout)) {
