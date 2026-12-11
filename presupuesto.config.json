@@ -1,0 +1,66 @@
+{
+  "comentario": "Topes del presupuesto de regresiones. Se comprueban sobre dist/ tras «pnpm build» con «pnpm presupuesto». Un FALLO para el despliegue.",
+  "rutas": {
+    "base": [
+      "/",
+      "/404.html",
+      "/analisis/",
+      "/datos/",
+      "/datos/data-school-01/",
+      "/datos/data-school-02/",
+      "/datos/data-school-03/",
+      "/en/",
+      "/en/analisis/",
+      "/en/datos/",
+      "/en/datos/data-school-01/",
+      "/en/datos/data-school-02/",
+      "/en/datos/data-school-03/",
+      "/en/formacion/",
+      "/en/proyectos/",
+      "/en/proyectos/cdmplab/",
+      "/en/proyectos/compra-alimentacion/",
+      "/en/proyectos/cue-digital/",
+      "/en/proyectos/data-school/",
+      "/en/proyectos/documentchain/",
+      "/en/proyectos/entrenolab/",
+      "/en/proyectos/facylf/",
+      "/en/proyectos/garmin/",
+      "/en/proyectos/munipay/",
+      "/en/proyectos/opofuente/",
+      "/formacion/",
+      "/proyectos/",
+      "/proyectos/cdmplab/",
+      "/proyectos/compra-alimentacion/",
+      "/proyectos/cue-digital/",
+      "/proyectos/data-school/",
+      "/proyectos/documentchain/",
+      "/proyectos/entrenolab/",
+      "/proyectos/facylf/",
+      "/proyectos/garmin/",
+      "/proyectos/munipay/",
+      "/proyectos/opofuente/"
+    ],
+    "retiradasDeclaradas": []
+  },
+  "paridad": {
+    "comentario": "Toda ruta ES tiene su pareja EN y viceversa, salvo excepciones con motivo.",
+    "excepciones": [
+      { "ruta": "/404.html", "motivo": "Astro genera una sola página 404 sin prefijo de idioma" }
+    ]
+  },
+  "peso": {
+    "maxImagenKB": 250,
+    "maxPaginaKB": 900,
+    "comentario": "Peso por página = HTML + CSS + JS + imágenes que referencia. Tope calibrado con el build del 11/12/2026 (máximo real más margen).",
+    "excepcionesImagen": [],
+    "excepcionesPagina": []
+  },
+  "enlaces": {
+    "comentario": "Los internos siempre bloquean. Los externos solo se miran con «pnpm presupuesto -- --externos» y nunca bloquean (la red puede caer).",
+    "tiempoEsperaMs": 15000
+  },
+  "desbordamiento": {
+    "comentario": "Páginas principales sin desplazamiento horizontal a 390 px. Requiere Playwright; en local se puede omitir con PRESUPUESTO_SIN_NAVEGADOR=1.",
+    "paginas": ["/", "/proyectos/", "/datos/", "/analisis/", "/formacion/", "/en/"]
+  }
+}

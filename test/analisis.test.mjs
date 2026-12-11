@@ -79,8 +79,8 @@ add("JSON: resta con 100.000 réplicas, semilla fija y contraste delta", v.repli
 add("JSON: conjunta y excluidos de la ventaja", v.conjunta.partidos === cl.partidos + ex.partidos && v.excluidos.programados + v.excluidos.desconocido > 0);
 add("script: sin rutas absolutas de disco", !/[A-Za-z]:[\\/]/.test(script));
 const comprobar = spawnSync("python", [join(root, "scripts/analisis-datos.py"), "--comprobar"], { cwd: root, encoding: "utf8" });
-const sinPython = comprobar.error !== undefined;
-if (sinPython) console.log("AVISO  python no disponible: se omite --comprobar");
+const sinPython = comprobar.error !== undefined || /ModuleNotFoundError/.test(comprobar.stderr ?? "");
+if (sinPython) console.log("AVISO  python o sus librerías (numpy, pandas, matplotlib) no disponibles: se omite --comprobar");
 add("script --comprobar: reproduce el JSON publicado", sinPython || comprobar.status === 0);
 
 informe(checks);
