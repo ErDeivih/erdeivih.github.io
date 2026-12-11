@@ -28,6 +28,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: Tests del sitio (node test/*.test.mjs)
+        run: |
+          for t in test/*.test.mjs; do
+            echo "--- $t"
+            node "$t" || exit 1
+          done
+      - name: Presupuesto de regresiones (para el despliegue si falla)
+        run: |
+          npx playwright install --with-deps chromium
+          pnpm presupuesto
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
