@@ -12,10 +12,10 @@ React y TypeScript forman la interfaz web. Una API en Node.js y Express coordina
 
 ## Documentos y versiones
 
-Los contratos están escritos en Solidity. El contenido se almacena en IPFS Cluster con varios nodos y Nginx como balanceador.
+Los contratos están escritos en Solidity. El contenido cifrado se guarda en IPFS mediante un proveedor configurable: en el proyecto se trabaja con el servicio Pinata, y el código admite también un nodo propio. Nginx solo sirve el frontend compilado; no hay un clúster IPFS con varios nodos ni balanceador de almacenamiento.
 
-El cifrado del archivo utiliza AES-256-GCM y el intercambio de claves utiliza ECIES. El documento cifrado y el registro de su versión se gestionan por separado.
+El cifrado del archivo utiliza AES-256-GCM y la clave del documento se protege con RSA-OAEP-4096, todo en el navegador. El documento cifrado y el registro de su versión se gestionan por separado.
 
 ## Entorno del proyecto
 
-Docker Compose reúne las piezas del prototipo, incluida la red de desarrollo. La documentación del [repositorio](https://github.com/ErDeivih/DocumentChain) describe la arquitectura y cómo reproducirla.
+Docker Compose reúne las piezas del prototipo (frontend, backend, PostgreSQL y la red local de Hardhat), incluida la red de desarrollo. Hoy, `docker compose up` falla en un clon limpio: el `Dockerfile.backend.v2` copia `backend/scripts`, que no está en el repositorio. La documentación del [repositorio](https://github.com/ErDeivih/DocumentChain) describe la arquitectura y cómo reproducirla por la ruta manual.

@@ -1,40 +1,85 @@
 ---
 title: El gol en el fútbol de Castilla y León
-description: '321.326 partidos con marcador de Castilla y León (2012–2026): 6,07 goles
-  por partido y +0,435 de ventaja local.'
+description: "321.326 partidos con marcador (2012-13 a 2026-27): 6,03 goles por partido en fútbol y 7,79 en fútbol sala; la ventaja del local ronda +0,43 y +0,50."
 source: Data School
 status: publicada
 order: 3
+datos: reales
+n: "321.326 partidos con marcador"
+date: "2012-13 a 2026-27 (medido el 16/11/2026)"
 concepts: []
+clave: "El «6,07» mezcla fútbol (6,03, la modalidad que la base llama «desconocida») y sala (7,79). La ventaja local es parecida (+0,43 y +0,50) y el último tercio no baja respecto al segundo."
+claveEn: "The \"6,07\" mixes football (6,03, the modality the database calls \"unknown\") and futsal (7,79). Home advantage is similar (+0,43 and +0,50) and the last third is no lower than the second."
+casoUrl: https://erdeivih.github.io/data-school-site/casos/futbol.html
 stack:
 - Python
 - pandas
 - FACYLF
-image: /datos/data-school-03/390-futbol.png
-imageAlt: Ficha de fútbol con los goles por jornada y la ventaja local
-casoUrl: https://erdeivih.github.io/data-school-site/casos/futbol.html
 ---
-## Qué hace
 
-Cuenta **321.326 partidos** con marcador de Castilla y León entre 2012-13 y 2026-27: **6,07 goles por partido** y **+0,435** de ventaja para el local.
+import Fragmento from "../../../components/Fragmento.astro";
 
-## Para qué sirve
+## La pregunta
 
-Para comparar goles por jornada y ventaja de campo sin que la mezcla de categorías falsee la lectura.
+¿Cuántos goles se marcan por partido en el fútbol federado de Castilla y León y cuánta ventaja tiene el local, separando fútbol y fútbol sala? Importa porque una media global que junta deportes no sirve para comparar categorías. Se refutaría si, al separar, las diferencias desaparecieran.
 
-## Fases
+## Los datos
 
-- **Hecho:** base canónica de FACYLF, comprobación de que los 321.326 partidos tienen marcador, agregados por jornada y página con el proceso.
-- **Pendiente:** solo el **23,8 %** de las ediciones tienen todos sus grupos completos; no se rellenan las jornadas que faltan.
+- **Origen:** base canónica de FACYLF (portal de la federación de Castilla y León y La Preferente), medida el 16 de noviembre de 2026. **Datos reales**; aquí solo se publican agregados, nunca partidos ni personas.
+- **Unidad y n:** partido con marcador: **321.326** de los 328.100 registrados (97,9 %). Los 6.774 restantes no tienen marcador y no cuentan.
+- **Periodo:** 2012-13 a 2026-27. La primera temporada está casi vacía y la última sigue en curso.
+- **Cobertura:** la base no está completa: 206 de 867 ediciones tienen todos sus grupos completos (23,8 %, foto del 10 de noviembre de 2026). Es una métrica de **ediciones**: los 321.326 partidos son todos los que tienen marcador, no una muestra del 23,8 %.
+- **Ventaja local con intervalo por grupos:** el análisis de una temporada cerrada está en [Datos y análisis](/analisis/#ventaja-local-facylf).
 
-## Decisión técnica
+## Cómo se calcula
 
-Usar solo partidos con marcador y separar categorías: la caída de goles al final de temporada es, sobre todo, un efecto de mezclar prebenjamines con aficionados.
+| Paso | Operación | Comprobación |
+|---|---|---|
+| 1 | Quedarse con los partidos con marcador | Las dos modalidades suman 321.326 |
+| 2 | Separar fútbol sala del resto (la base marca el resto como «desconocida») | 312.977 y 8.349 partidos |
+| 3 | Goles por partido = (goles locales + visitantes) ÷ partidos; ventaja = (locales − visitantes) ÷ partidos | Por modalidad y en total |
+| 4 | Suelo del intervalo: 1,96 × raíz de (media ÷ n), de Poisson | Es un mínimo: los partidos de una liga no son independientes |
+| 5 | Dividir los partidos de cada grupo (categoría base o aficionados) en tres tercios según el número de jornada dentro de su grupo de competición (jornada ≤ máximo/3, etc.) | Los tercios incluyen fútbol sala dentro de cada categoría |
 
-## Stack
+## El resultado
 
-- Python · pandas · base FACYLF
+| Estrato | Partidos | Goles por partido | Ventaja del local |
+|---|---:|---:|---:|
+| Fútbol | 312.977 | **6,03** ± 0,01 | +0,43 ± 0,01 |
+| Fútbol sala | 8.349 | **7,79** ± 0,06 | +0,50 ± 0,06 |
+| Total (mezcla de los dos) | 321.326 | 6,07 ± 0,01 | +0,43 ± 0,01 |
 
-## Enlace
+El ± es el suelo de Poisson, no el intervalo real. La referencia para la ventaja es cero: en los dos deportes el local marca más.
 
-[Ver la ficha del caso](https://erdeivih.github.io/data-school-site/casos/futbol.html) (comprobado 200).
+**Goles por partido por tercio de temporada, dentro de cada grupo:**
+
+| Grupo | Primer tercio | Segundo | Último |
+|---|---:|---:|---:|
+| Base | 6,69 (n = 84.427) | 6,31 (90.710) | 6,48 (95.714) |
+| Aficionados | 3,78 (n = 16.130) | 3,77 (16.758) | 3,97 (17.587) |
+
+En los dos grupos el último tercio es más alto que el segundo. En base, el primero es el más alto; en aficionados, el primero y el segundo casi empatan. Las diferencias superan el suelo de Poisson (± 0,02 y ± 0,03), pero ese suelo es un mínimo: no basta por sí solo para descartar el ruido de muestreo, y esta lectura no controla qué competiciones hay en cada tercio.
+
+## La conclusión
+
+El «6,07 goles por partido» es la media de dos deportes: 6,03 en fútbol (la modalidad que la base llama «desconocida») y 7,79 en fútbol sala. La ventaja del local es parecida en los dos (+0,43 y +0,50). Dentro de cada grupo, los goles dependen sobre todo de la categoría (base 6,48 frente a aficionados 3,97 en el último tercio) y el último tercio no baja respecto al segundo. Para comparar jornadas o categorías hay que estratificar antes de promediar.
+
+## Qué no puedo afirmar
+
+- **Cobertura sesgada:** el 76,2 % de las ediciones no está completo y no falta al azar; si lo que falta es distinto de lo que hay, las medias se mueven.
+- **La modalidad «desconocida» se trata como fútbol:** es una suposición razonable, no verificada partido a partido.
+- **Marcadores tal cual el acta:** no hay auditoría partido a partido; no separo incomparecencias.
+- **Intervalos solo de suelo:** con partidos agrupados por liga el intervalo real es mayor; no lo he calculado para estos totales (sí con bootstrap de grupos en la ventaja local de una temporada cerrada).
+- **Los tercios mezclan competiciones distintas:** los calendarios no son iguales, así que no puedo atribuir las diferencias entre tercios a una causa.
+- **Los tercios incluyen fútbol sala dentro de cada categoría:** no acote la lectura a fútbol de campo.
+- **No es fútbol profesional:** son categorías federadas de Castilla y León, no LaLiga.
+
+## Cómo repetirlo
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+Lee los agregados que Data School saca de la base con consultas SQL, recalcula las cifras de esta ficha y las compara con las guardadas; sin esos ficheros, usa los resultados guardados. Fragmento real del [script completo](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py):
+
+<Fragmento nombre="futbol" />

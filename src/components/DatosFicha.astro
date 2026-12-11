@@ -1,0 +1,38 @@
+---
+import { datosLabels } from "../i18n/datos";
+
+interface Props {
+  source?: string;
+  tipo?: "reales" | "sinteticos";
+  n?: string;
+  fecha?: string;
+  stack?: string[];
+}
+const { source, tipo = "reales", n, fecha, stack } = Astro.props;
+const locale = Astro.currentLocale ?? "es";
+const idioma = locale === "en" ? "en" : "es";
+const L = datosLabels[idioma];
+---
+
+<dl class="datos-ficha mt-8 grid border-y border-foreground sm:grid-cols-3">
+  <div class="border-b border-foreground py-3 sm:border-b-0 sm:border-r sm:pr-5">
+    <dt class="kicker text-muted">{L.fuente}</dt>
+    <dd class="mt-1 font-bold">{source ?? "—"}</dd>
+  </div>
+  <div class="border-b border-foreground py-3 sm:border-b-0 sm:border-r sm:px-5">
+    <dt class="kicker text-muted">{L.datos}</dt>
+    <dd class="mt-1 font-bold">
+      <span class={`datos-tipo datos-tipo-${tipo}`}>{tipo === "reales" ? L.reales : L.sinteticos}</span>
+      {(n || fecha) && <span class="block text-sm font-normal text-muted">{[n, fecha].filter(Boolean).join(" · ")}</span>}
+    </dd>
+  </div>
+  <div class="py-3 sm:pl-5">
+    <dt class="kicker text-muted">{L.herramientas}</dt>
+    <dd class="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-wide">
+      {stack?.length ? stack.map((item) => <span>{item}</span>) : "—"}
+    </dd>
+  </div>
+</dl>
+{tipo === "sinteticos" && (
+  <p class="datos-aviso mt-4 border-l-4 border-primary bg-surface p-4 text-sm font-semibold">{L.avisoSintetico}</p>
+)}

@@ -2,14 +2,15 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection, render } from "astro:content";
 import { useTranslations } from "../../i18n/ui";
+import DatosFicha from "../../components/DatosFicha.astro";
 export async function getStaticPaths() {
-  const fichas = await getCollection("datos");
+  const fichas = await getCollection("datos", (f) => (f.data.lang ?? "es") === "es");
   return fichas.map((ficha) => ({ params: { slug: ficha.id.split("/")[0] } }));
 }
 const locale = "es";
 const t = useTranslations(locale);
 const slug = Astro.params.slug!;
-const fichas = await getCollection("datos");
+const fichas = await getCollection("datos", (f) => (f.data.lang ?? "es") === "es");
 const ficha = fichas.find((f) => f.id.split("/")[0] === slug);
 if (!ficha) throw new Error(`ficha ${slug} no encontrada`);
 const { Content } = await render(ficha);
@@ -18,11 +19,12 @@ const { Content } = await render(ficha);
 <BaseLayout title={ficha.data.title} description={ficha.data.description}>
   <section class="mx-auto max-w-[88rem] px-5 py-10 sm:px-8 sm:py-14">
     <a href="/datos/" class="font-mono text-[11px] font-bold uppercase tracking-wide text-muted underline-offset-4 hover:underline">{t.datos.volver}</a>
-    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,47rem)_1fr]">
-      <article>
+    <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,47rem)_minmax(0,1fr)]">
+      <article class="min-w-0">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wide text-muted">{ficha.data.source} · {t.datos.estado[ficha.data.status]}</p>
         <h1 class="editorial-title mt-4">{ficha.data.title}<span class="text-primary">.</span></h1>
         <p class="mt-5 max-w-2xl text-xl leading-snug text-muted">{ficha.data.description}</p>
+        <DatosFicha source={ficha.data.source} tipo={ficha.data.datos} n={ficha.data.n} fecha={ficha.data.date} stack={ficha.data.stack} />
                 {(ficha.data.clave || ficha.data.claveEn) && (
           <p class="mt-6 border-l-4 border-primary bg-surface p-4 text-base font-semibold">
             {(ficha.data.clave ?? ficha.data.claveEn)}
@@ -34,12 +36,17 @@ const { Content } = await render(ficha);
           {ficha.data.casoUrl && <a href={ficha.data.casoUrl} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-primary">{t.datos.caso} →</a>}
           {!ficha.data.datasetUrl && !ficha.data.repoUrl && !ficha.data.casoUrl && <p class="text-muted">{t.datos.pendienteUrl}</p>}
         </div>
-        {ficha.data.image && <figure class="mt-8"><img src={ficha.data.image} alt={ficha.data.imageAlt ?? ficha.data.title} class="w-full border border-foreground" /></figure>}
+        {ficha.data.image && (
+          <figure class="ficha-figura mt-8 border border-foreground bg-surface">
+            <img src={ficha.data.image} alt={ficha.data.imageAlt ?? ficha.data.title} loading="lazy" class="block max-h-[22rem] w-full object-cover object-top" />
+            <figcaption class="border-t border-foreground px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-muted">{ficha.data.imageAlt ?? ficha.data.title}</figcaption>
+          </figure>
+        )}
         <div class="prose-content mt-10">
           <Content />
         </div>
       </article>
-      <aside class="h-fit border-t-8 border-primary bg-surface p-6">
+      <aside class="ficha-indice h-fit border-t-8 border-primary bg-surface p-6">
         <p class="font-mono text-[11px] font-bold uppercase tracking-wide text-muted">{t.datos.estructuraTitulo}</p>
         <ol class="mt-4 grid gap-2 text-sm">
           {t.datos.secciones.map((s, i) => <li><span class="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span> {s}</li>)}

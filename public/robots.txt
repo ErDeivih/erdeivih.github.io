@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://erdeivih.github.io/sitemap-index.xml
+# Resumen legible por agentes: https://erdeivih.github.io/llms.txt

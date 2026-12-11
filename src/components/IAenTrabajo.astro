@@ -1,0 +1,47 @@
+---
+const locale = Astro.currentLocale ?? "es";
+const idioma = locale === "en" ? "en" : "es";
+
+const copy = {
+  es: {
+    kicker: "IA, en el día a día",
+    title: "Cómo uso IA",
+    intro: "Uso agentes de IA a diario para construir y verificar software. Este mismo porfolio está hecho así, y cada cifra se puede comprobar.",
+    items: [
+      { title: "Varios modelos, un criterio", text: "Claude, Codex, DeepSeek y Muse proponen y se revisan entre sí; yo decido, reviso el diff y solo entra lo que aguanta los tests." },
+      { title: "Evaluar antes de presumir", text: "Cada cifra de este sitio sale de un script y de una comprobación. Si no se puede reproducir, no se publica." },
+      { title: "Pruebas y capturas automáticas", text: "Playwright recorre 35 páginas a 390 px y en escritorio en cada entrega: enlaces, alt, JSON-LD y contenido sin revelar." },
+    ],
+  },
+  en: {
+    kicker: "AI, day to day",
+    title: "How I use AI",
+    intro: "I use AI agents every day to build and verify software. This very portfolio is built that way, and every figure can be checked.",
+    items: [
+      { title: "Several models, one judgement", text: "Claude, Codex, DeepSeek and Muse propose changes and review each other; I decide, review the diff and only what survives the tests goes in." },
+      { title: "Measure before claiming", text: "Every figure on this site comes from a script and a check. If it cannot be reproduced, it does not ship." },
+      { title: "Automated tests and screenshots", text: "Playwright walks 35 pages at 390 px and desktop on every delivery: links, alt text, JSON-LD and unrevealed content." },
+    ],
+  },
+}[idioma];
+---
+
+<section id="ia" class="mx-auto max-w-[88rem] px-5 pb-20 sm:px-8 sm:pb-28">
+  <header class="reveal grid gap-6 border-b border-border pb-6 md:grid-cols-[1fr_minmax(18rem,34rem)] md:items-end">
+    <div>
+      <p class="kicker text-primary">{copy.kicker}</p>
+      <h2 class="section-title mt-3">{copy.title}<span class="text-primary">.</span></h2>
+    </div>
+    <p class="text-lg leading-snug text-muted">{copy.intro}</p>
+  </header>
+
+  <ol class="mt-10 grid gap-8 md:grid-cols-3">
+    {copy.items.map((item, i) => (
+      <li class="reveal border-t border-border pt-4">
+        <p class="font-mono text-[10px] font-bold uppercase tracking-[.14em] text-muted">{String(i + 1).padStart(2, "0")}</p>
+        <h3 class="mt-2 text-xl font-bold tracking-[-.02em]">{item.title}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>

@@ -30,6 +30,7 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para agentes (llms.txt)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
@@ -42,7 +43,7 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={desc} />
     {socialImage && <meta name="twitter:image" content={socialImage} />}
-    <meta name="theme-color" content="#f2efe7" />
+    <meta name="theme-color" content="#08090c" />
     <script is:inline>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -65,7 +66,8 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
     <ClientRouter />
 
   </head>
-  <body class="min-h-screen bg-background text-foreground">
+  <body class="min-h-screen bg-background text-foreground" data-tema="noche">
+    <div class="progress-bar" aria-hidden="true"></div>
     <a href="#contenido" class="skip-link">{locale === "es" ? "Saltar al contenido" : "Skip to content"}</a>
     <Nav />
 
@@ -81,7 +83,24 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
       let io: IntersectionObserver | null = null;
 
       function observeAll() {
-        const els = document.querySelectorAll<HTMLElement>(".reveal:not(.in-view)");
+        const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.in-view)"));
+        if (!els.length) return;
+
+        // Lo que ya está en pantalla se revela en el primer fotograma: la entrada no
+        // depende de que el IntersectionObserver llegue a disparar (capturas,
+        // lectores automáticos, navegadores sin soporte).
+        const revealAboveFold = () => {
+          for (const el of els) {
+            if (el.getBoundingClientRect().top < window.innerHeight * 0.94) el.classList.add("in-view");
+          }
+        };
+        requestAnimationFrame(revealAboveFold);
+        setTimeout(revealAboveFold, 900);
+
+        if (!("IntersectionObserver" in window)) {
+          els.forEach((el) => el.classList.add("in-view"));
+          return;
+        }
         if (!io) {
           io = new IntersectionObserver(
             (entries) => {
@@ -95,7 +114,7 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
             { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
           );
         }
-        els.forEach((el) => io!.observe(el));
+        els.forEach((el) => { if (!el.classList.contains("in-view")) io!.observe(el); });
       }
 
       if (document.readyState === "loading") {
@@ -104,6 +123,34 @@ const socialImage = image === undefined ? new URL("/og.jpg", site.url) : image ?
         observeAll();
       }
       document.addEventListener("astro:page-load", observeAll);
+
+      // Barra de progreso de lectura + foco de luz que sigue al puntero.
+      const bar = document.querySelector(".progress-bar") as HTMLElement | null;
+      const onScroll = () => {
+        if (!bar) return;
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.setProperty("--p", String(h > 0 ? Math.min(window.scrollY / h, 1) : 0));
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // Parallax suave del halo del hero (solo si no se pide menos movimiento).
+      const aurora = document.querySelector(".aurora") as HTMLElement | null;
+      if (aurora && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.addEventListener("scroll", () => {
+          aurora.style.transform = `translate3d(0, ${Math.min(window.scrollY * 0.12, 160)}px, 0)`;
+        }, { passive: true });
+      }
+
+      if (window.matchMedia("(pointer: fine)").matches) {
+        document.addEventListener("pointermove", (e) => {
+          for (const el of document.querySelectorAll<HTMLElement>(".spotlight")) {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+            el.style.setProperty("--my", `${e.clientY - r.top}px`);
+          }
+        }, { passive: true });
+      }
     </script>
   </body>
 </html>

@@ -4,6 +4,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
 import { cursos } from "../data/formacion";
 import ProjectCard from "../components/ProjectCard.astro";
+import Capitulos from "../components/Capitulos.astro";
+import Ecosistema from "../components/Ecosistema.astro";
+import IAenTrabajo from "../components/IAenTrabajo.astro";
 import { localePath, useTranslations } from "../i18n/ui";
 
 const locale = "es";
@@ -21,20 +24,11 @@ const destacados = ELEGIDOS.flatMap((slug) => {
 <BaseLayout>
   <Hero />
 
-  <section aria-labelledby="projects-title" class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28">
-    <header class="reveal grid gap-8 border-b border-foreground pb-8 md:grid-cols-[1fr_minmax(18rem,34rem)] md:items-end">
-      <div>
-        <p class="kicker text-primary">{t.projectsHome.kicker}</p>
-        <h2 id="projects-title" class="section-title mt-4">{t.projectsHome.title}</h2>
-      </div>
-      <p class="text-lg text-muted">{t.projectsHome.intro}</p>
-    </header>
-    <div class="project-grid">
-      {destacados.map((project, index) => <ProjectCard project={project.data} slug={project.id.split("/")[0]} index={index} />)}
-    </div>
-    <a href={localePath("es", "/proyectos/")} class="button-secondary mt-10">{t.projectsHome.all} →</a>
-    <a href={localePath(locale, "/proyectos/#en-marcha")} class="button-secondary mt-10 ml-3">{t.projectsHome.enMarcha} →</a>
-  </section>
+  <Capitulos />
+
+  <Ecosistema />
+
+  <IAenTrabajo />
 
 
   <section id="experiencia" class="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20">

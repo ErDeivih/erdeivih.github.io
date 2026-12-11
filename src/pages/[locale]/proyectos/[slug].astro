@@ -3,6 +3,8 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import Tabs from "../../../components/Tabs.astro";
 import ProjectVisual from "../../../components/ProjectVisual.astro";
+import FichaTecnica from "../../../components/FichaTecnica.astro";
+import NextProject from "../../../components/NextProject.astro";
 import { localePath, useTranslations } from "../../../i18n/ui";
 
 export async function getStaticPaths() {
@@ -26,9 +28,31 @@ if (project) {
     panels.push({ id: tab.data.tab!, label: tab.data.label!, Content });
   }
 }
+
+const siblings = all
+  .filter(entry => entry.data.type === "project" && (entry.data.lang ?? "es") === "en")
+  .sort((a, b) => a.data.order - b.data.order);
+const siblingIndex = siblings.findIndex(entry => entry.id.split("/")[0] === slug);
+const nextProject = siblingIndex >= 0 ? siblings[(siblingIndex + 1) % siblings.length] : undefined;
+const next = nextProject
+  ? { slug: nextProject.id.split("/")[0], title: nextProject.data.title ?? "", tagline: nextProject.data.tagline }
+  : null;
 ---
 
 <BaseLayout title={project?.data.title} description={project?.data.description} image={project ? project.data.image ?? null : null}>
+  {project && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: project.data.title,
+      description: project.data.description,
+      url: new URL(`/en/proyectos/${slug}/`, "https://erdeivih.github.io").toString(),
+      image: project.data.image ? new URL(project.data.image, "https://erdeivih.github.io").toString() : undefined,
+      author: { "@type": "Person", name: "David Pérez Velasco" },
+      keywords: project.data.stack?.join(", "),
+      inLanguage: "en",
+    })} />
+  )}
   {project ? (
     <>
       <section style={`--project-accent:${project.data.color ?? "#3655f5"}`}>
@@ -51,9 +75,8 @@ if (project) {
               </div>
             </div>
           </div>
-          <div class="mt-10 flex flex-wrap items-center justify-between gap-6 border-y border-foreground py-5">
-            <ul class="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] font-bold uppercase tracking-wide text-muted">{project.data.stack?.map(item => <li>{item}</li>)}</ul>
-
+          <div class="mt-10">
+            <FichaTecnica project={project.data} />
           </div>
         </div>
       </section>
@@ -79,6 +102,7 @@ if (project) {
           ))}
         </Tabs>
       </section>
+      <NextProject next={next} />
     </>
   ) : (
     <section class="mx-auto max-w-[88rem] px-5 py-24 sm:px-8"><h1 class="section-title">404</h1><p class="mt-5 text-muted">{t.project.notFound}</p></section>

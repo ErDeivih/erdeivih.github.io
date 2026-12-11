@@ -1,0 +1,72 @@
+---
+import { analisis, comandoScript, scriptUrl } from "../data/analisis";
+import { localePath, useTranslations } from "../i18n/ui";
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const idioma = locale === "en" ? "en" : "es";
+---
+<div class="mt-14 grid gap-16">
+  {analisis.map((a) => {
+    const texto = a[idioma];
+    return (
+      <article id={a.slug} class="analisis-item grid grid-cols-[minmax(0,1fr)] gap-8 border-t border-foreground pt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
+        <figure class="analisis-figura h-fit min-w-0">
+          <img src={a.imagen} alt={texto.alt} loading="lazy" class="w-full border border-foreground" />
+          <figcaption class="mt-3 text-sm leading-relaxed text-muted">{texto.pie}</figcaption>
+        </figure>
+        <div class="min-w-0">
+          <h2 class="text-3xl font-black tracking-[-.04em] sm:text-4xl">{texto.titulo}</h2>
+          <p class="mt-4 text-lg leading-snug text-muted">{texto.pregunta}</p>
+          <div class="analisis-dato mt-6 border-y border-foreground py-4">
+            <p class="font-display text-5xl font-black leading-none tracking-[-.05em]">{texto.dato.valor}</p>
+            <p class="mt-2 max-w-md font-mono text-[10px] font-bold uppercase leading-relaxed tracking-[.12em] text-muted">{texto.dato.etiqueta}</p>
+          </div>
+          <dl class="mt-6 grid gap-4">
+            <div class="border-l-4 border-accent pl-4">
+              <dt class="kicker text-muted">{t.analysis.conclusion}</dt>
+              <dd class="mt-1 text-sm leading-relaxed">{texto.conclusion}</dd>
+            </div>
+            <div class="analisis-limites border-l-4 border-primary pl-4">
+              <dt class="kicker text-muted">{t.analysis.limits}</dt>
+              <dd class="mt-1">
+                <ul class="grid list-disc gap-1 pl-4 text-sm leading-relaxed">
+                  {texto.limites.map((limite) => <li>{limite}</li>)}
+                </ul>
+              </dd>
+            </div>
+            <div class="border-l-4 border-secondary pl-4">
+              <dt class="kicker text-muted">{t.analysis.source}</dt>
+              <dd class="mt-1 text-sm leading-relaxed">{texto.datos}</dd>
+            </div>
+            <div class="border-l-4 border-secondary pl-4">
+              <dt class="kicker text-muted">{t.analysis.method}</dt>
+              <dd class="mt-1 text-sm leading-relaxed">{texto.metodo}</dd>
+            </div>
+          </dl>
+          <figure class="analisis-codigo mt-6">
+            <figcaption class="kicker text-muted">{t.analysis.code}</figcaption>
+            <pre class="mt-2 overflow-x-auto border border-foreground bg-foreground p-4 font-mono text-[11px] leading-relaxed text-background sm:text-xs" tabindex="0"><code>{a.codigo}</code></pre>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              {t.analysis.codeNote}
+              <a href={scriptUrl} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-primary">scripts/analisis-datos.py ↗</a>
+            </p>
+          </figure>
+          <p class="mt-5 font-mono text-[11px] font-bold uppercase tracking-wide text-muted">{a.stack.join(" · ")}</p>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<section class="analisis-sinteticos mt-16 border border-foreground bg-surface p-6 sm:p-8" aria-labelledby="sinteticos">
+  <h2 id="sinteticos" class="text-2xl font-black tracking-[-.03em]">{t.analysis.syntheticTitle}</h2>
+  <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{t.analysis.syntheticText}</p>
+  <a href={localePath(locale, "/proyectos/data-school/")} class="button-secondary mt-5">{t.analysis.syntheticLink} →</a>
+</section>
+
+<section class="mt-16 border-t border-foreground pt-8">
+  <h2 class="text-2xl font-black tracking-[-.03em]">{t.analysis.madeTitle}</h2>
+  <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">{t.analysis.madeText}</p>
+  <p class="mt-4 font-mono text-xs text-muted"><a href={scriptUrl} target="_blank" rel="noopener" class="underline underline-offset-4 hover:text-primary">{comandoScript}</a></p>
+</section>

@@ -1,0 +1,53 @@
+---
+type: "tab"
+project: "documentchain"
+tab: "tfg"
+label: "El TFG"
+order: 5
+---
+
+## El trabajo, en pocas líneas
+
+DocumentChain es mi Trabajo de Fin de Grado del Grado en Ingeniería Informática de la Universidad de Salamanca. La memoria es de julio de 2026 (55 páginas y siete anexos) y la tutorizaron dos profesores del Departamento de Informática y Automática.
+
+Parte de una pregunta concreta: hoy es fácil guardar, compartir y versionar archivos, pero es mucho más difícil demostrar después que un documento no se ha alterado, que corresponde a una versión concreta o que solo lo vio quien debía. La propuesta reparte la responsabilidad entre tres capas.
+
+| Capa | Qué hace | Con qué |
+| --- | --- | --- |
+| Contenido | Guarda el archivo cifrado, fuera de la cadena y direccionado por su CID | IPFS (la memoria usa el servicio de *pinning* Pinata; el código admite también un nodo propio) |
+| Evidencia | Registra hashes, versiones, firmas, permisos y eventos; no guarda el documento | Contrato `DocumentRegistry.sol` en Solidity (OpenZeppelin), red local de Hardhat |
+| Privacidad | Cifra en el navegador antes de enviar nada | Web Crypto API: AES-256-GCM para el archivo y RSA-OAEP-4096 para su clave |
+
+El servidor coordina, pero nunca recibe el archivo en claro. Cada operación de escritura (subir, versionar, compartir, revocar, firmar) sigue el patrón *prepare/confirm*: el backend prepara el registro, la persona firma la transacción con su wallet y solo entonces se confirma. Es la parte que más trabajo dio, porque base de datos y cadena no comparten transacción.
+
+## Seis objetivos
+
+1. **Identidad:** registro, acceso y varias wallets por usuario, vinculadas firmando un reto.
+2. **Registro verificable:** cada operación emite un evento en el contrato.
+3. **Contenido protegido:** cifrado en cliente; al compartir, la clave del documento se vuelve a cifrar para el destinatario.
+4. **Versiones:** una versión nueva no reescribe el historial; restaurar crea otra versión.
+5. **Firma y verificación pública:** firma ECDSA validada en el contrato y comprobación de un documento por archivo, CID o identificador de cadena, sin cuenta.
+6. **Permisos:** propietario, edición y lectura, con compartir, revocar y transferir la propiedad.
+
+## Cómo se planificó
+
+Proceso Unificado en cuatro fases y 13 iteraciones, con 43 casos de uso en nueve paquetes. Se hizo entre el 3 de noviembre de 2025 y el 26 de junio de 2026 (169 días laborables). La estimación por puntos de casos de uso dio 1.354 horas y la planificación quedó prácticamente ajustada a ese esfuerzo.
+
+## Qué se probó y qué resultado hubo
+
+- **Flujos funcionales:** la memoria recoge nueve (subida privada y pública, versiones, compartir con permisos, firma con wallet, transferencia de propiedad, descarga con verificación de integridad, verificación pública y gestión de roles de administrador), todos dados por buenos.
+- **Contrato:** la memoria cita 127 pruebas automatizadas, con 100 % de líneas, 100 % de funciones y 91,27 % de ramas. Slither no detecta problemas de gravedad alta ni media (144 avisos informativos en su informe).
+- **Lo que comprobé yo con la copia pública** (11/12/2026): el repositorio de GitHub trae una versión anterior de la suite, con 108 pruebas, de las que pasan 106; las dos que fallan son de archivar y desarchivar un documento que ya estaba en ese estado. Las 127 de la memoria no las he vuelto a ejecutar.
+- **Recorrido completo en local** (subir un documento cifrado, subir una nueva versión, compartir, revocar, verificar un archivo y un archivo alterado): lo repetí con las capturas de esta ficha, sobre una cadena Hardhat, un nodo IPFS y PostgreSQL en Docker.
+
+## Límites que la propia memoria reconoce
+
+- Solo se ha validado en una red local; una red de pruebas o la principal traerían gas, tiempos de confirmación y servicios externos menos controlados.
+- El contrato no ha pasado una auditoría profesional.
+- IPFS direcciona por contenido, pero no garantiza que el archivo siga disponible: depende de que alguien lo mantenga anclado.
+- El cifrado protege el contenido, no los metadatos (usuarios, versiones, permisos, eventos).
+- La seguridad depende de que cada persona custodie bien su wallet y su clave de recuperación.
+- La firma es criptográfica, no una firma electrónica cualificada (eIDAS), y no sustituye una certificación formal.
+- Lo hizo una sola persona en unos seis meses; quedaron fuera la app móvil, la firma colectiva y el despliegue público.
+
+La memoria concluye que se alcanzaron los objetivos dentro del alcance fijado y que el resultado es un prototipo académico viable, no un producto listo para una empresa.

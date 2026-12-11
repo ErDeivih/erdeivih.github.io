@@ -1,0 +1,8 @@
+---
+// Muestra un tramo real de scripts/analisis-datos.py (entre «# ficha: nombre» y «# fin ficha»).
+import { fragmento } from "../data/analisis";
+
+interface Props { nombre: string; }
+const { nombre } = Astro.props;
+---
+<pre class="fragmento-codigo overflow-x-auto border border-foreground bg-foreground p-4 font-mono text-[11px] leading-relaxed text-background sm:text-xs" tabindex="0"><code>{fragmento(nombre)}</code></pre>

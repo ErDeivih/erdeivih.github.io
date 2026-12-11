@@ -1,0 +1,80 @@
+---
+lang: en
+title: How much does the order change from grid to finish?
+description: "1,169 Formula 1 races (1950–2026): cars that do not finish produce 51.2 % of the position movement, although they are 38.8 % of the starters."
+source: Data School
+status: publicada
+order: 2
+datos: reales
+n: "25,958 starts · 1,169 races"
+date: "1950–2026 (data as of 16 Nov 2026)"
+concepts: []
+clave: "Cars that do not finish produce 51.2 % of the position movement (95 % CI 50.4–52.0 %) with 38.8 % of the starts. Among those who finish, the mean movement is 2.01 places, not 5.33."
+claveEn: "Cars that do not finish produce 51.2 % of the position movement (95 % CI 50.4–52.0 %) with 38.8 % of the starts. Among those who finish, the mean movement is 2.01 places, not 5.33."
+casoUrl: https://erdeivih.github.io/data-school-site/casos/f1.html
+stack:
+- Python
+- pandas
+- Jolpica API
+---
+
+import Fragmento from "../../../components/Fragmento.astro";
+
+## The question
+
+Between the start and the finish of a Formula 1 race, how much of the position movement is produced by cars that do not finish? It helps to avoid reading retirements as overtakes. It would be refuted if the cars that do not finish moved only in proportion to their weight among the starters.
+
+## The data
+
+- **Origin:** Jolpica API (a continuation of Ergast), downloaded by Data School on 16 November 2026. **Real data**, not synthetic.
+- **Rows:** 26,313 driver-race rows from 1,169 races and 77 seasons (1950–2026).
+- **n of the calculation:** 25,958 starts. 89 rows of double entries (one driver with two cars in the same race, 1950s) and 266 starts with grid position 0 (pit lane) are set aside: they have no comparable starting place.
+- **What is not there:** the position at the end of lap 1 and on-track overtakes: only grid and finish.
+
+## How it is computed
+
+| Step | Operation | Check |
+|---|---|---|
+| 1 | Remove double entries | 26,313 → 26,224 rows |
+| 2 | Remove starts with grid position 0 | 26,224 → 25,958 rows |
+| 3 | Movement = absolute value of (finish place − grid place) | Per driver and race |
+| 4 | Add up, per race, the movement of everyone and that of non-classified cars | 138,297 places in total; 70,799 from non-classified cars |
+| 5 | Share = non-classified ÷ total, with a race-level bootstrap interval | 10,000 resamples; the race is the independent unit |
+| 6 | Baseline: weight of non-classified cars among the starters | 38.8 % |
+| 7 | Among those who finish, reorder only the classified cars | Removes the effect of retirements |
+
+## The result
+
+| Measure | Value |
+|---|---:|
+| Mean movement of everyone who starts | 5.33 places |
+| Mean movement among those who finish, reordering only classified cars | 2.01 places |
+| Share of the movement produced by non-classified cars | **51.2 %** (95 % CI 50.4–52.0 %) |
+| Baseline: weight of non-classified cars among the starters | 38.8 % |
+
+Non-classified cars are 38.8 % of the starters and produce 51.2 % of the movement: more than their weight would give, and the interval (50.4–52.0 %) stays far from the baseline.
+
+## The conclusion
+
+Once retiring cars are removed, the mean movement falls from 5.33 to 2.01 places. Counting "places gained" without separating retirements overstates overtaking: more than half of the raw movement is produced by cars that do not finish.
+
+## What I cannot claim
+
+- **Retirement moves the table by construction:** a car that retires loses places and the others move up. It is a description, not a cause.
+- **Lap 1 is not measured:** the data I downloaded has no intermediate positions, only grid and finish.
+- **I do not separate car from driver, or eras:** the share averages 77 seasons with very different reliability and I do not estimate how it changes over the years.
+- **"Classified" is the source's criterion**, not my own measure of having finished.
+- **Removing one car per driver with two entries in the same race moves the share from 51.2 % to 51.5 % if both are kept; the conclusion does not depend on that choice.**
+- **The interval covers only the variation between races**, not errors in the source.
+
+## How to repeat it
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+It recomputes the figures in this sheet from the Data School data and compares them with the saved ones; if that data is not on the machine, it uses the saved results. These are the real fragments of the [full script](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py) that compute them (the share, and the movement among those who finish):
+
+<Fragmento nombre="f1" />
+
+<Fragmento nombre="f1-llegan" />

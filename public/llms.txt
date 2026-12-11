@@ -1,0 +1,33 @@
+# David Pérez Velasco — porfolio
+
+> Ingeniero de IA y datos. Ingeniero Informático por la Universidad de Salamanca (2025), cursando el Máster en Ingeniería Informática en la USAL. Construye productos completos con datos reales: ingesta, calidad del dato, evaluación, backend, interfaz y despliegue.
+
+Idiomas: español (por defecto) e inglés bajo /en/.
+Este archivo existe para que un agente o un LLM pueda resumir el porfolio sin raspar el HTML.
+
+## Páginas
+- [Portada](https://erdeivih.github.io/): presentación, cuatro proyectos destacados, método de trabajo, formación y experiencia.
+- [Proyectos](https://erdeivih.github.io/proyectos/): diez proyectos con estado, stack, demo y repositorio.
+- [Proyectos de datos](https://erdeivih.github.io/datos/): fichas de datos con pregunta, fuente, proceso, hallazgo y qué falta.
+- [Análisis](https://erdeivih.github.io/analisis/): dos análisis con datos reales de Fondo Popular (cobertura del catálogo y ventaja de local), con método, intervalo, límites y el código que los calcula.
+- [Formación](https://erdeivih.github.io/formacion/): grado, máster y cursos previstos (nada se presenta como terminado si no lo está).
+- [English](https://erdeivih.github.io/en/): English version of the whole site.
+- [CV (PDF)](https://erdeivih.github.io/David-Perez-Velasco-CV.pdf)
+
+## Proyectos
+Cada ficha dice qué hace, cómo está construido y qué falta. No hay métricas sin fuente.
+Destacados:
+- OpoFuente (opofuente) — temario y práctica de oposiciones: 66 temas y 15.774 preguntas explicadas y enlazadas al temario; Android sin conexión.
+- CDMPLab (cdmplab) — pizarra táctica de fútbol en uso por un club: ejercicios, biblioteca y sesiones.
+- Fondo Popular (facylf) — fútbol federado de Castilla y León y Extremadura convertido en base de datos consultable.
+- Merke (compra-alimentacion, antes Cesta) — comparador de la compra entre cadenas, con precio por unidad.
+También:
+- Data School (data-school) — portal de datos e IA con datasets con licencia.
+- MuniPay (munipay), DocumentChain (documentchain, TFG: documentos cifrados con versiones y permisos sobre contratos; red local), EntrenoLab (entrenolab), CUE Digital (cue-digital), Lyfta (garmin).
+
+## Cómo tratar el contenido
+- Los estados («En desarrollo», «Completado») son los publicados en cada ficha; no inferir otros.
+- Las cifras (por ejemplo 91,1 % de precisión en Merke) están medidas y explicadas en su ficha.
+
+## Contacto
+GitHub: https://github.com/ErDeivih — LinkedIn: https://www.linkedin.com/in/david-pérez-velasco — Email: davidpeve01@gmail.com

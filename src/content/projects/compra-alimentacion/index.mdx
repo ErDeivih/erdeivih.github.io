@@ -1,18 +1,18 @@
 ---
 type: project
-title: Cesta
-description: 'Comparador de la compra semanal entre seis supermercados: precio por
+title: Merke
+description: 'Comparador de la compra semanal entre siete supermercados: precio por
   unidad, histórico de precios y calidad del dato medida.'
-tagline: Comparar la compra de la semana entre seis supermercados con precio por unidad
+tagline: Prototipo · Comparar la compra de la semana entre siete supermercados con precio por unidad
   y sin contar ofertas condicionadas como descuento.
-image: /projects/compra-alimentacion/01-compra.png
-imageAlt: Búsqueda de la compra con precio por unidad y comparación entre supermercados
+image: /projects/compra-alimentacion/buscar-leche-11dic.png
+imageAlt: Búsqueda de leche semidesnatada en Merke con precio por litro y comparación entre supermercados
 color: '#b5c98a'
 status: active
 year: '2026'
 role: 'Proyecto personal: datos, pipeline, backend y frontend'
 highlight: Emparejamiento entre cadenas con una precisión medida del 91,1 % sobre
-  4.804 pares con verdad de código de barras.
+  1.981 uniones (banco de 4.804 pares con verdad de código de barras, 26/09/2026).
 tags:
 - ETL
 - calidad de datos
@@ -23,45 +23,47 @@ stack:
 - DuckDB
 - PostgreSQL
 - FastAPI
-order: 2
+order: 4
 featured: true
 captures:
-- src: /projects/compra-alimentacion/390-compra.png
-  alt: Búsqueda de la compra con precio por unidad
-  caption: 'La búsqueda de la demo en móvil: precio por unidad y comparación entre
-    cadenas.'
-- src: /projects/compra-alimentacion/390-listas.png
-  alt: Listas de la compra guardadas
-  caption: Listas guardadas de la compra semanal a 390 px, con lo que queda por coger.
-- src: /projects/compra-alimentacion/390-vacio.png
-  alt: Estado vacío de Cesta con el buscador en pie
-  caption: 'Estado vacío medido a 390 px: no hay listas y el buscador sigue disponible.'
+- src: /projects/compra-alimentacion/buscar-leche-11dic.png
+  alt: Resultados de buscar «leche semidesnatada» en Merke, con precio por litro y cadena más barata
+  caption: Búsqueda real con los precios del 11/12/2026; cada tarjeta es un producto equivalente en varias cadenas, con su precio por litro.
+- src: /projects/compra-alimentacion/comparar-precio-por-litro.png
+  alt: Tabla de una leche semidesnatada sin lactosa en seis cadenas con el precio por litro y la diferencia frente al mejor
+  caption: Seis productos equivalentes, uno por cadena, ordenados por precio por litro (no siempre es el mismo artículo); la última fila, un pack de 1,2 l, sale un 179 % más cara que la primera.
+- src: /projects/compra-alimentacion/lista-total-por-cadena.png
+  alt: Lista de la compra con el total de la cesta en cada cadena y los productos que le faltan a cada una
+  caption: La lista de la demo (muestra del 15/11/2026) con el total en cada cadena y cuántos productos no vende; la más barata solo cuenta si tiene la lista entera.
+- src: /projects/compra-alimentacion/movil-comparar-390.png
+  alt: Ficha de comparación de una leche en móvil, con el ahorro frente a la cadena más cara
+  caption: 'La comparación a 390 px con los datos del 11/12/2026: la alternativa más barata y cuánto se ahorra.'
 demo: https://erdeivih.github.io/cesta-demo/
 repo: https://github.com/ErDeivih/cesta
-clave: Compara la compra semanal entre seis cadenas por precio por unidad; emparejamiento
-  del 91,1 % sobre 4.804 pares.
+clave: Compara la compra semanal entre siete cadenas por precio por unidad; emparejamiento
+  del 91,1 % sobre 1.981 uniones (banco de 4.804).
 thumb: /projects/compra-alimentacion/thumb.png
 ---
 
-Cesta responde a una pregunta concreta: «esta lista de la compra, ¿dónde me sale mejor y cuánto me
+Merke (antes Cesta) responde a una pregunta concreta: «esta lista de la compra, ¿dónde me sale mejor y cuánto me
 ahorro?». Sin inventar precios, sin contar ofertas condicionadas como descuento y sin comparar
 euros por kilo con euros por litro.
 
 ## Qué es, para qué sirve y qué he hecho
 
-**Qué es.** Un comparador de la compra semanal entre seis supermercados: busca un producto, compara el precio por unidad y guarda listas e histórico.
+**Qué es.** Un comparador de la compra semanal entre siete supermercados: busca un producto, compara el precio por unidad y guarda listas e histórico.
 
 **Para qué sirve.** Para decidir en qué cadena sale más barata la compra y para comparar lo comparable: mismo producto, misma unidad, mismo día.
 
 **Qué he hecho yo.** La recolección y normalización de catálogos, el emparejamiento entre cadenas con verdad de código de barras, el backend y el frontend de la aplicación, y la demo publicada con sus estados de vacío, carga y error.
 
-**Decisión que puedo señalar:** Antes de comparar precios, emparejo productos por código de barras: el 91,1 % se mide contra esa verdad, no contra una estimación mía.
+**Decisión que puedo señalar:** Antes de comparar precios, emparejo productos por código de barras: la precisión del 91,1 % (26/09/2026) se mide contra esa verdad sobre 1.981 uniones, no contra una estimación mía.
 
 **Qué no he hecho.** No cuento ofertas condicionadas como descuento ni invento precios cuando falta el dato. No hay aplicación nativa ni cuentas de usuario en la demo: los datos de la demo son una muestra incrustada.
 
 ## El problema
 
-Hacer la compra semanal bien es una decisión de datos que hoy nadie resuelve desde el móvil: seis
+Hacer la compra semanal bien es una decisión de datos que hoy nadie resuelve desde el móvil: siete
 cadenas, precios que cambian a diario, formatos que no son comparables (un brick de un litro no es
 una lata de 33 cl), ofertas que solo aplican con tarjeta y un histórico que el consumidor no puede
 consultar. Las cadenas no ofrecen API de consumidor, así que la única vía lícita es recolectar el
@@ -81,15 +83,21 @@ catálogo público y trabajar con él con criterio.
 - **Almacén:** SQLite de trabajo, Parquet y DuckDB para el análisis y PostgreSQL para la API.
 - **Recolección:** HTTP con `httpx` y `curl-cffi`, y un navegador real para el WAF de Alcampo; una
   pasada diaria orquestada en local.
-- **Identidad de producto:** por **EAN** cuando existe (48,5 % del catálogo) y por reglas de
-  emparejamiento cuando no. La precisión se mide contra verdad de código de barras: **91,1 %** sobre
-  4.804 pares.
+- **Identidad de producto:** por **EAN** cuando existe (48,5 % del catálogo; Alcampo y Aldi no
+  publican ninguno) y por reglas de emparejamiento cuando no. Emparejamiento medido contra verdad
+  de código de barras (26/09/2026): banco de 4.804 pares (1.804 ciertos por EAN y 3.000 negativos
+  confundibles). El emparejador unió 1.981, de los que 177 eran falsos: **precisión 91,1 %
+  (IC 95 % 89,7–92,2 %) sobre 1.981 uniones**. Solo por nombre, sin el código de barras, la precisión
+  baja al 61,4 %. La cobertura del 100 % es por construcción, porque el EAN une por sí mismo.
 - **Unidad de comparación:** euros por kilo o por litro en cada línea, para que un brick no se
   compare con una lata.
 - **Reglas explícitas:** las ofertas de tarjeta, cupón u online no se restan; si falta un dato se
   declara el hueco, no se rellena con ceros.
-- **Volumen medido:** 6 cadenas, 65 días y 2.866.370 filas de histórico; 39.164 productos
-  comparables con precio y 8.846 con precio en dos o más cadenas.
+- **Volumen medido:** datos del 11/12/2026: **7 cadenas** con precio hoy (Lupa lleva solo 3 días de
+  histórico; las otras seis, entre 56 y 93), **95 días** de historial, **45.723** productos
+  comparables con precio y **9.768** con precio en dos o más cadenas. Aviso: la ingesta de ese día
+  figura como `fallo` (`pasada_no_ok`), así que son las cifras de la última pasada correcta. Las
+  2.866.370 filas de histórico son del 11/11/2026 y no se han recalculado.
 - **KPI por cadena y día:** cobertura, frescura, comparabilidad y calidad, cada una con su cifra y
   su veredicto.
 
@@ -105,13 +113,15 @@ catálogo público y trabajar con él con criterio.
   por fecha.
 - **Calidad y depuración de datos:** identidad por EAN, reglas de unidad, guardas de cobertura y una
   precisión de emparejamiento medida, no estimada.
-- **ETL:** seis fuentes recolectadas, normalizadas a un contrato común y publicadas en un histórico
+- **ETL:** siete fuentes recolectadas, normalizadas a un contrato común y publicadas en un histórico
   diario.
 - **Modelos de datos y Data Marts:** histórico de precios, catálogo comparable y agregados de
   comparativa.
 - **Informes y decisiones:** portada con coste de la cesta, comparativa por cadena y ficha de
-  producto con histórico. En la cesta de ejemplo de 8 productos, el ahorro posible es de 6,78 €
-  (−28 %) frente a la cadena más cara.
+  producto con histórico. Con el catálogo del 11/11/2026, una cesta de 8 productos tiene **9,15 €
+  de ahorro posible (−38 %)**: suma, producto a producto, de la diferencia entre el precio más caro
+  y el más barato (base de máximos: 24,15 €). Cuenta equivalentes sin confirmar y no resta ofertas
+  condicionadas. Es una foto de ese día, no un ahorro garantizado.
 
 ## Estado real
 

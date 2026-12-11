@@ -1,0 +1,35 @@
+---
+import { useTranslations } from "../i18n/ui";
+import { projectLabels } from "../i18n/project";
+
+interface Props {
+  project: Record<string, any>;
+}
+const { project } = Astro.props;
+const locale = Astro.currentLocale ?? "es";
+const idioma = locale === "en" ? "en" : "es";
+const t = useTranslations(idioma);
+const L = projectLabels[idioma];
+const estado = t.project.statuses[project.status as keyof typeof t.project.statuses] ?? project.status;
+---
+
+<dl class="ficha-tecnica grid border-y border-foreground sm:grid-cols-2 lg:grid-cols-4">
+  <div class="border-b border-foreground py-4 sm:border-r sm:pr-5 lg:border-b-0">
+    <dt class="kicker text-muted">{L.status}</dt>
+    <dd class="mt-1 text-lg font-bold">{estado}</dd>
+  </div>
+  <div class="border-b border-foreground py-4 sm:pl-5 lg:border-b-0 lg:border-r lg:pr-5">
+    <dt class="kicker text-muted">{L.year}</dt>
+    <dd class="mt-1 text-lg font-bold tabular-nums">{project.year ?? "—"}</dd>
+  </div>
+  <div class="border-b border-foreground py-4 sm:border-r sm:pr-5 lg:border-b-0">
+    <dt class="kicker text-muted">{L.role}</dt>
+    <dd class="mt-1 text-sm font-semibold leading-snug">{project.role ?? "—"}</dd>
+  </div>
+  <div class="py-4 sm:pl-5">
+    <dt class="kicker text-muted">{L.stack}</dt>
+    <dd class="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-bold uppercase tracking-wide">
+      {project.stack?.length ? project.stack.map((item: string) => <span>{item}</span>) : "—"}
+    </dd>
+  </div>
+</dl>

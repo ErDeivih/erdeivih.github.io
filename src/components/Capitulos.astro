@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+import ProjectVisual from "./ProjectVisual.astro";
+import { localePath, useTranslations } from "../i18n/ui";
+
+const locale = Astro.currentLocale ?? "es";
+const idioma = locale === "en" ? "en" : "es";
+const t = useTranslations(idioma);
+const todos = await getCollection("projects", (p) => p.data.type === "project" && (p.data.lang ?? "es") === idioma);
+const slugs = ["opofuente", "cdmplab", "facylf", "compra-alimentacion"];
+const destacados = slugs.map((s) => todos.find((p) => p.id.split("/")[0] === s)).filter((p) => p !== undefined);
+---
+
+<section id="capitulos" aria-labelledby="projects-title" class="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28">
+  <header class="reveal flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
+    <div>
+      <p class="kicker text-primary">{t.projectsHome.kicker} / 02</p>
+      <h2 id="projects-title" class="section-title mt-3">{t.projectsHome.title}<span class="text-primary">.</span></h2>
+    </div>
+    <p class="max-w-sm text-muted">{t.projectsHome.intro}</p>
+  </header>
+
+  <div class="mt-12 grid gap-16 sm:gap-24">
+    {destacados.map((p, i) => (
+      <article class="capitulo grid gap-8 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-14">
+        <div class="reveal lg:sticky lg:top-24 lg:self-start">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[.14em] text-muted">{String(i + 1).padStart(2, "0")} / {String(destacados.length).padStart(2, "0")} · {p.data.year}</p>
+          <h3 class="mt-3 font-display text-4xl font-bold leading-none tracking-[-.04em] sm:text-5xl">{p.data.title}</h3>
+          <p class="mt-4 max-w-lg text-lg leading-snug text-muted">{p.data.tagline}</p>
+          {p.data.highlight && <p class="mt-5 max-w-lg border-l-2 border-primary pl-4 text-sm font-semibold leading-relaxed">{p.data.highlight}</p>}
+          <p class="mt-5 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-faint">{p.data.stack?.join(" · ")}</p>
+          <a href={localePath(idioma, `/proyectos/${p.id.split("/")[0]}/`)} class="mt-6 inline-flex min-h-11 items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[.1em] text-primary underline-offset-4 hover:underline">{t.project.card.view} →</a>
+        </div>
+        <a href={localePath(idioma, `/proyectos/${p.id.split("/")[0]}/`)} class="reveal spotlight block overflow-hidden rounded-3xl border border-border bg-surface p-3" aria-label={`${t.project.card.view}: ${p.data.title}`}>
+          <div class="project-visual h-full min-h-[16rem] overflow-hidden rounded-2xl sm:min-h-[22rem]" style={`--project-accent:${p.data.color ?? "#c6f24e"}`}>
+            <ProjectVisual slug={p.id.split("/")[0]} title={p.data.title} image={p.data.thumb ?? p.data.captures?.[0]?.src ?? p.data.image} imageAlt={p.data.captures?.[0]?.alt ?? p.data.imageAlt} eager={i === 0} />
+          </div>
+        </a>
+      </article>
+    ))}
+  </div>
+
+  <div class="mt-14 flex flex-wrap gap-3">
+    <a href={localePath(idioma, "/proyectos/")} class="button-secondary">{t.projectsHome.all} →</a>
+    <a href={localePath(idioma, "/proyectos/#en-marcha")} class="button-secondary">{t.projectsHome.enMarcha} →</a>
+  </div>
+</section>

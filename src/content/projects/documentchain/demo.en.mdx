@@ -17,6 +17,6 @@ The project environment supports uploading a document, viewing its version and m
 
 ## Reproduce the project
 
-The repository explains how to prepare the environment with Docker and a development network. Installation instructions and sample data are kept there alongside the code version.
+The repository explains how to prepare the environment with Docker and a development network, although today `docker compose up` fails on a clean clone (`Dockerfile.backend.v2` copies `backend/scripts`, which is not in the repository), so the practical reproduction goes through the manual route described in the entry. There is no user seed in the repository: the database starts empty and the account is created from the registration form.
 
 There is no deployed public demo yet.

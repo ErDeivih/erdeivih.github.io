@@ -1,0 +1,86 @@
+---
+lang: en
+title: Goals in Castile and León football
+description: "321,326 matches with a scoreline (2012-13 to 2026-27): 6.03 goals per match in football and 7.79 in futsal; home advantage is around +0.43 and +0.50."
+source: Data School
+status: publicada
+order: 3
+datos: reales
+n: "321,326 matches with a scoreline"
+date: "2012-13 to 2026-27 (measured 16 Nov 2026)"
+concepts: []
+clave: "The \"6.07\" mixes football (6.03, the modality the database calls \"unknown\") and futsal (7.79). Home advantage is similar (+0.43 and +0.50) and the last third is no lower than the second."
+claveEn: "The \"6.07\" mixes football (6.03, the modality the database calls \"unknown\") and futsal (7.79). Home advantage is similar (+0.43 and +0.50) and the last third is no lower than the second."
+casoUrl: https://erdeivih.github.io/data-school-site/casos/futbol.html
+stack:
+- Python
+- pandas
+- FACYLF
+---
+
+import Fragmento from "../../../components/Fragmento.astro";
+
+## The question
+
+How many goals are scored per match in federated football in Castile and León, and how much advantage does the home side have, separating football from futsal? It matters because a global average that mixes sports is useless for comparing categories. It would be refuted if the differences disappeared once separated.
+
+## The data
+
+- **Origin:** FACYLF canonical database (the Castile and León federation portal and La Preferente), measured on 16 November 2026. **Real data**; only aggregates are published here, never matches or people.
+- **Unit and n:** match with a scoreline: **321,326** of 328,100 registered (97.9 %). The remaining 6,774 have no scoreline and do not count.
+- **Period:** 2012-13 to 2026-27. The first season is almost empty and the last is still in progress.
+- **Coverage:** the database is not complete: 206 of 867 editions have all their groups complete (23.8 %, snapshot of 10 November 2026). That is a measure of **editions**: the 321,326 matches are all those with a scoreline, not a sample of the 23.8 %.
+- **Home advantage with a group-level interval:** the analysis for one closed season is in [Data and analysis](/en/analisis/#ventaja-local-facylf).
+
+## How it is computed
+
+| Step | Operation | Check |
+|---|---|---|
+| 1 | Keep matches with a scoreline | The two modalities add up to 321,326 |
+| 2 | Separate futsal from the rest (the database labels the rest "unknown") | 312,977 and 8,349 matches |
+| 3 | Goals per match = (home + away goals) ÷ matches; advantage = (home − away) ÷ matches | By modality and in total |
+| 4 | Interval floor: 1.96 × square root of (mean ÷ n), from Poisson | It is a minimum: matches in a league are not independent |
+| 5 | Split each group's matches (youth or amateur category) into thirds by matchday number within its competition group (matchday ≤ max/3, and so on) | The thirds include futsal within each category |
+
+## The result
+
+| Stratum | Matches | Goals per match | Home advantage |
+|---|---:|---:|---:|
+| Football | 312,977 | **6.03** ± 0.01 | +0.43 ± 0.01 |
+| Futsal | 8,349 | **7.79** ± 0.06 | +0.50 ± 0.06 |
+| Total (mix of both) | 321,326 | 6.07 ± 0.01 | +0.43 ± 0.01 |
+
+The ± is the Poisson floor, not the real interval. The baseline for the advantage is zero: in both sports the home side scores more.
+
+**Goals per match by third of the season, within each group:**
+
+| Group | First third | Second | Last |
+|---|---:|---:|---:|
+| Youth | 6.69 (n = 84,427) | 6.31 (90,710) | 6.48 (95,714) |
+| Amateur | 3.78 (n = 16,130) | 3.77 (16,758) | 3.97 (17,587) |
+
+In both groups the last third is higher than the second. In youth football the first third is the highest; in amateur football the first and the second are almost tied. The differences clear the Poisson floor (± 0.02 and ± 0.03), but that floor is a minimum: on its own it is not enough to rule out sampling noise, and this reading does not control which competitions are in each third.
+
+## The conclusion
+
+The "6.07 goals per match" is the average of two sports: 6.03 in football (the modality the database calls "unknown") and 7.79 in futsal. Home advantage is similar in both (+0.43 and +0.50). Within each group, goals depend mostly on the category (youth 6.48 against amateur 3.97 in the last third) and the last third is no lower than the second. To compare matchdays or categories you have to stratify before averaging.
+
+## What I cannot claim
+
+- **Biased coverage:** 76.2 % of editions are not complete and what is missing is not missing at random; if it differs from what is there, the averages move.
+- **The "unknown" modality is treated as football:** a reasonable assumption, not checked match by match.
+- **Scorelines as published:** no match-by-match audit; I do not separate no-shows.
+- **Floor-only intervals:** with matches grouped by league the real interval is wider; I have not computed it for these totals (I did, with a group bootstrap, for home advantage in one closed season).
+- **The thirds mix different competitions:** calendars are not equal, so I cannot attribute differences between thirds to a cause.
+- **The thirds include futsal within each category:** do not narrow the reading down to field football.
+- **Not professional football:** these are federated categories in Castile and León, not LaLiga.
+
+## How to repeat it
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+It reads the aggregates Data School pulls from the database with SQL queries, recomputes the figures in this sheet and compares them with the saved ones; without those files it uses the saved results. Real fragment of the [full script](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py):
+
+<Fragmento nombre="futbol" />

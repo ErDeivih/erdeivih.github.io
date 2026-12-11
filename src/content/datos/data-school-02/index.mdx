@@ -1,41 +1,79 @@
 ---
-title: ¿Cuánto se gana adelantando?
-description: '26.313 filas piloto-carrera de 1.169 carreras (1950–2026): cuánto cambia
-  la parrilla desde la salida hasta la meta.'
+title: ¿Cuánto se mueve la tabla entre la parrilla y la meta?
+description: "1.169 carreras de Fórmula 1 (1950–2026): los coches que no terminan producen el 51,2 % del movimiento de posiciones, aunque son el 38,8 % de los que salen."
 source: Data School
 status: publicada
 order: 2
+datos: reales
+n: "25.958 salidas · 1.169 carreras"
+date: "1950–2026 (datos al 16/11/2026)"
 concepts: []
+clave: "Los coches que no acaban producen el 51,2 % del movimiento de posiciones (IC 95 % 50,4–52,0 %) con el 38,8 % de las salidas. Entre los que llegan, el movimiento medio es de 2,01 puestos, no de 5,33."
+claveEn: "Cars that do not finish produce 51,2 % of the position movement (95 % CI 50,4–52,0 %) with 38,8 % of the starts. Among those who finish, the mean movement is 2,01 places, not 5,33."
+casoUrl: https://erdeivih.github.io/data-school-site/casos/f1.html
 stack:
 - Python
 - pandas
-- API jolpica
-image: /datos/data-school-02/390-f1.png
-imageAlt: Ficha de Fórmula 1 con la parrilla y los cambios de posición
-casoUrl: https://erdeivih.github.io/data-school-site/casos/f1.html
+- API Jolpica
 ---
-## Qué hace
 
-Mide cuánto cambia el orden de la parrilla desde la salida hasta la meta con **26.313 filas piloto-carrera** de 1.169 carreras y 77 temporadas.
+import Fragmento from "../../../components/Fragmento.astro";
 
-## Para qué sirve
+## La pregunta
 
-Para saber cuánto ayuda salir delante y separar ese efecto de los abandonos: **52,3 %** del movimiento lo producen coches que no acaban.
+Entre la salida y la meta de una carrera de Fórmula 1, ¿qué parte del movimiento de posiciones lo producen los coches que no terminan? Sirve para no leer como adelantamientos lo que son abandonos. Se refutaría si los que no acaban se movieran solo en proporción a su peso entre los que salen.
 
-## Fases
+## Los datos
 
-- **Hecho:** descarga paginada de la API, JSON en crudo con huella, normalización a piloto-carrera y validación de filas (26.313 − 89 coches dobles − 266 salidas desde el pit lane).
-- **Hecho:** página con el resultado y el proceso.
-- **Pendiente:** la primera vuelta no se mide; la fuente no trae la posición al paso por la vuelta 1.
+- **Origen:** API Jolpica (continuación de Ergast), descargada por Data School el 16 de noviembre de 2026. **Datos reales**, no sintéticos.
+- **Filas:** 26.313 filas piloto-carrera de 1.169 carreras y 77 temporadas (1950–2026).
+- **n del cálculo:** 25.958 salidas. Se apartan 89 filas de coches dobles (un piloto con dos coches en la misma carrera, años 50) y 266 salidas con parrilla 0 (pit lane), que no tienen puesto de salida comparable.
+- **Qué no está:** la posición al final de la vuelta 1 y los adelantamientos en pista: solo hay parrilla y meta.
 
-## Decisión técnica
+## Cómo se calcula
 
-Separar «todos los que salen» de «solo los que llegan»: si se mezclan, los abandonos se cuentan como pérdida de posiciones y el resultado engaña.
+| Paso | Operación | Comprobación |
+|---|---|---|
+| 1 | Quitar los coches dobles | 26.313 → 26.224 filas |
+| 2 | Quitar las salidas con parrilla 0 | 26.224 → 25.958 filas |
+| 3 | Movimiento = valor absoluto de (puesto en meta − puesto en parrilla) | Por piloto y carrera |
+| 4 | Sumar por carrera el movimiento de todos y el de los no clasificados | 138.297 puestos en total; 70.799 de no clasificados |
+| 5 | Cuota = no clasificados ÷ total, con intervalo por bootstrap de carreras | 10.000 remuestreos; la carrera es la unidad independiente |
+| 6 | Referencia: peso de los no clasificados entre los que salen | 38,8 % |
+| 7 | Entre los que llegan, reordenar solo a los clasificados | Se quita el efecto de los abandonos |
 
-## Stack
+## El resultado
 
-- Python · pandas · API jolpica
+| Medida | Valor |
+|---|---:|
+| Movimiento medio de todos los que salen | 5,33 puestos |
+| Movimiento medio entre los que llegan, reordenando solo a los clasificados | 2,01 puestos |
+| Cuota del movimiento que producen los no clasificados | **51,2 %** (IC 95 % 50,4–52,0 %) |
+| Referencia: peso de los no clasificados entre los que salen | 38,8 % |
 
-## Enlace
+Los no clasificados son el 38,8 % de los que salen y producen el 51,2 % del movimiento: más de lo que les correspondería por peso, y el intervalo (50,4–52,0 %) queda lejos de la referencia.
 
-[Ver la ficha del caso](https://erdeivih.github.io/data-school-site/casos/f1.html) (comprobado 200).
+## La conclusión
+
+Al quitar a los coches que abandonan, el movimiento medio baja de 5,33 a 2,01 puestos. Contar «puestos ganados» sin separar los abandonos exagera el adelantamiento: más de la mitad del movimiento bruto lo producen coches que no acaban.
+
+## Qué no puedo afirmar
+
+- **El abandono mueve la tabla por construcción:** un coche que se retira pierde puestos y los demás suben. Es una descripción, no una causa.
+- **La primera vuelta no se mide:** los datos descargados no traen posiciones intermedias, solo parrilla y meta.
+- **No separo el coche del piloto ni las eras:** la cuota promedia 77 temporadas con fiabilidad muy distinta y no estimo cómo cambia con los años.
+- **«Clasificado» es el criterio de la fuente**, no una medida mía de haber terminado.
+- **Quitar un coche de cada piloto con dos entradas en la misma carrera mueve la cuota de 51,2 % a 51,5 % si se guardan las dos; la conclusión no depende de esa decisión.**
+- **El intervalo recoge solo la variación entre carreras**, no los errores de la fuente.
+
+## Cómo repetirlo
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+Recalcula las cifras de esta ficha con los datos de Data School y las compara con las guardadas; si esos datos no están en el equipo, usa los resultados guardados. Estos son los fragmentos reales del [script completo](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py) que las calculan (cuota, y movimiento entre los que llegan):
+
+<Fragmento nombre="f1" />
+
+<Fragmento nombre="f1-llegan" />

@@ -8,7 +8,7 @@ tagline: Store encrypted documents and keep a record of versions and permissions
 repo: https://github.com/ErDeivih/DocumentChain
 color: '#f0522d'
 status: complete
-year: '2025'
+year: '2026'
 role: Final degree project · architecture and full development
 highlight: A completed academic prototype, with code and documentation on GitHub.
 stack:
@@ -18,20 +18,23 @@ stack:
 - React
 - Node.js
 - Docker
-order: 13
-featured: true
+order: 7
+featured: false
 image: /projects/documentchain/01-portada.png
 imageAlt: DocumentChain landing page with the blockchain document registry
 captures:
-- src: /projects/documentchain/390-portada.png
-  alt: Portada de DocumentChain
-  caption: The final-project landing at 390 px with what it does and the entry.
-- src: /projects/documentchain/390-acceso.png
-  alt: Acceso de DocumentChain
-  caption: The sign-in screen at 390 px with the form and verification.
-- src: /projects/documentchain/390-registro.png
-  alt: Registro de DocumentChain
-  caption: Registration on mobile with account creation and the email notice.
+- src: /projects/documentchain/flujo-versiones.png
+  alt: DocumentChain document page on the Versions tab, with version 2 active and version 1
+  caption: A set of minutes with two versions; the second was uploaded encrypted with a comment and recorded on the chain.
+- src: /projects/documentchain/flujo-historial-cadena.png
+  alt: Document history with four events and the transaction hash for each one
+  caption: The same document's history comes from the local chain, with each transaction hash; it includes the permission granted and withdrawn.
+- src: /projects/documentchain/flujo-verificacion-ok.png
+  alt: '"Document verified" result after uploading the version 2 file'
+  caption: Verifying by file with the same PDF; the hash matches the registered one and the owner and version are shown.
+- src: /projects/documentchain/flujo-verificacion-alterado.png
+  alt: '"Document not found" result after uploading a modified copy of the same PDF'
+  caption: The same minutes with a few bytes added no longer match anything that was registered.
 clave: Registers encrypted documents with versions and permissions in contracts; the
   network is local and there is no external audit.
 thumb: /projects/documentchain/thumb.png
@@ -62,7 +65,7 @@ Content and its record are stored separately: the document itself does not live 
 - Uploading and viewing encrypted documents.
 - Versions and operation history.
 - Permissions for sharing access.
-- Storage in an IPFS cluster with multiple nodes.
+- Encrypted storage in IPFS through a configurable provider: the project uses the Pinata service, and the code also supports your own node.
 - A web interface and a Docker execution environment.
 
 ## Project decisions
@@ -75,39 +78,53 @@ The academic project is complete. [The repository](https://github.com/ErDeivih/D
 
 There is no deployed public application. It uses a development network and remains an academic prototype.
 
-The three screenshots in this entry come from that local run (14/11/2026): there is no public demo
-and no mock-up imagery. The code shown is the public repository's code.
+The four screenshots in this entry come from the local run of 11 Dec 2026: backend and frontend
+run locally, while PostgreSQL, Hardhat and IPFS (a Kubo node) run in Docker. There is no public demo
+and no mock-up imagery; the code shown is the public repository's code plus the fixes from a local
+branch.
+
+**Contract tests:** the thesis cites 127; the public copy ships 108 and, when run, 106 pass and 2
+fail (archiving and unarchiving a document that was already in that state). See the "The thesis" tab
+for details.
 
 ## Requirements and two ways to install it
 
-**Manual route (the one tested here):** Node 20 or later (tested with Node 24), PostgreSQL 16 and Git.
-The backend needs a database and a `.env` file with `DATABASE_URL`, the JWT secrets and the admin
-bootstrap secret; the frontend is Vite and consumes the API through `/api`.
+**Manual route (the one used for the screenshots):** Node 20 or later (tested with Node 24),
+PostgreSQL 16 and Git. The backend needs a database and a `.env` file with `DATABASE_URL`, the JWT
+secrets and the admin bootstrap secret; the frontend is Vite and consumes the API through `/api`.
 
 **Docker route (documented by the repository):** Docker Desktop and Git; `docker compose up -d
---build` starts the database, local chain, backend and frontend. On this machine the full Docker
-build did not finish, which is why the tested and documented route below is the manual one.
+--build` attempts to start the database, local chain, backend and frontend (the compose file points
+IPFS at Pinata). **On a clean clone it fails today**: `Dockerfile.backend.v2` copies
+`backend/scripts`, which is not in the repository, and the Prisma Client from the builder's
+`node_modules`. A local `readme-portfolio` branch holds the fixes (README, version upload, revocation
+and verification) and is not published yet.
 
 The **repository README** ([github.com/ErDeivih/DocumentChain](https://github.com/ErDeivih/DocumentChain#readme))
-is the reference for exact installation and requirements. The README mentions two test users
-(`admin`/`Admin1234` and `david`/`David1234`); in the manual run tested here the database was empty
-and the account was created from the registration form.
+is the reference for exact installation and requirements, although the local `readme-portfolio`
+branch updates it. The published README mentions two test users (`admin`/`Admin1234` and
+`david`/`David1234`); there is no seed in the repository and in the run tested here the database was
+empty, so the account was created from the registration form.
 
 ## How to try it locally
 
-The public repository contains the full application. These are the steps tested on 14/11/2026 to
-take the screenshots (Node 24 and PostgreSQL 16; Node 20 or later works):
+The public repository contains the full application. These are the steps from the 11 Dec 2026 run
+used for the screenshots (Node 24 and PostgreSQL 16; Node 20 or later works):
 
-1. **Database**: a PostgreSQL instance with a `documentchain` database and a user with permissions.
-2. **Backend**: `cd backend && npm ci`; copy `.env.example` to `.env` and adjust `DATABASE_URL`;
+1. **Database and chain**: PostgreSQL 16 with a `documentchain` database and a user with
+   permissions, plus a Hardhat node with the contract deployed. In the screenshots both ran in
+   Docker.
+2. **IPFS**: a Kubo node in Docker; the compose file points to Pinata by default, which needs an
+   account.
+3. **Backend**: `cd backend && npm ci`; copy `.env.example` to `.env` and adjust `DATABASE_URL`;
    `npx prisma generate`, `npx prisma db push`, `npm run build`, `node dist/index.js` (port 3000).
-3. **Frontend**: `cd frontend && npm ci` and `node node_modules/vite/bin/vite.js --host 127.0.0.1`
+4. **Frontend**: `cd frontend && npm ci` and `node node_modules/vite/bin/vite.js --host 127.0.0.1`
    (port 5173, proxying `/api` to the backend).
-4. Open `http://127.0.0.1:5173/` and create an account from the registration form.
+5. Open `http://127.0.0.1:5173/` and create an account from the registration form.
 
-It also ships a `docker compose` setup to run everything together; on this machine the full Docker
-build did not finish, so the tested and documented path is the one above. Exact step-by-step
-installation and requirements live in the repository README.
+The repository's `docker compose` does not start everything at once on a clean clone because of the
+Dockerfile failure described above; the local `readme-portfolio` branch collects the fixes. Exact
+step-by-step installation and requirements live in the repository README.
 
 ## Approach and what it does not
 

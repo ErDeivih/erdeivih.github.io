@@ -1,0 +1,79 @@
+---
+lang: en
+title: The electricity bill
+description: "Real hourly PVPC prices for the first quarter of 2024: consuming in the cheapest hour costs 26.7 % less energy than at the average price."
+source: Data School
+status: publicada
+order: 1
+datos: reales
+n: "2,183 hourly prices"
+date: "1 Jan–31 Mar 2024"
+concepts:
+- Time series
+- Granularity
+- Mean and interval
+- Baseline
+clave: "At 4:00 the MWh cost €82.22 on average (95 % CI 71.44–92.93) against a quarterly average of €112.17: 26.7 % less. At 20:00, €175.31 (+56.3 %). Real Red Eléctrica data, 2,183 hours."
+claveEn: "At 4:00 the MWh cost €82.22 on average (95 % CI 71.44–92.93) against a quarterly average of €112.17: 26.7 % less. At 20:00, €175.31 (+56.3 %). Real Red Eléctrica data, 2,183 hours."
+casoUrl: https://erdeivih.github.io/data-school-site/casos/finanzas.html
+stack:
+- Python
+- pandas
+- NumPy
+- REE API
+---
+
+import Fragmento from "../../../components/Fragmento.astro";
+
+## The question
+
+When is the cheapest time to run the washing machine? With the hourly PVPC price, the question is how much the cost of energy changes depending on **when** you use it, not only how much. If the hour did not matter, the average price of each hour of the day would be indistinguishable from the overall average: that is the observation that would refute the conclusion.
+
+## The data
+
+- **Origin:** Red Eléctrica API (apidatos.ree.es; PVPC, hourly price in €/MWh), queried by Data School on 14 November 2026 according to its sheet; the file's SHA-256 fingerprint starts with `dc8c6786bf2a`. **Real data**, not synthetic.
+- **Period and n:** from 1 January to 31 March 2024, **2,183 hourly prices**: 90 days of 24 hours and 31 March with 23 because of the clock change.
+- **What is discarded:** the file has 2,184 rows over 92 dates; the last one is a stray hour dated 1 April, outside the quarter. It is not used.
+- **What is not there:** the power term, taxes or generation.
+
+## How it is computed
+
+| Step | Operation | Check |
+|---|---|---|
+| 1 | Load the CSV and validate its structure | 2,184 rows over 92 dates, no repeated hours or empty prices; 31 Mar has 23 hours and 1 Apr has one |
+| 2 | Keep the quarter (dates before 1 Apr) | 2,183 rows |
+| 3 | Group by hour of day and take each hour's mean | 23 groups of 91 prices and one of 90 (hour 2, because of the clock change) |
+| 4 | Compare each hour with the quarterly mean (the baseline) | Descriptive comparison with the quarterly mean (fixed baseline): whether the hour's interval includes that mean is shown. Not a formal test: it leaves out the uncertainty of the mean and the selection of the extreme hour among 24 |
+| 5 | 95 % interval for an hour's mean: circular 7-day block bootstrap (same day sample for all 24 hours) | 10,000 resamples with fixed seed 2026 (consecutive days correlate: lag-1 autocorrelation 0.68 at the cheap hour) |
+
+## The result
+
+| Hour | Mean price (€/MWh) | 95 % CI | n | Against the mean |
+|---|---:|---:|---:|---:|
+| 4:00 | **82.22** | 71.44–92.93 | 91 | −26.7 % |
+| Quarterly mean | 112.17 | | 2,183 | baseline |
+| 20:00 | **175.31** | 156.73–192.89 | 91 | +56.3 % |
+
+The intervals for 4:00 and 20:00 do not include the quarterly mean: the hour matters. The interval uses 7-day blocks: with independent days it would come out half as wide and understate the uncertainty. One nuance: the cheap hour is cheap on average, not every day. On a quarter of the days the 4:00 price was above 103.29 €/MWh, and the middle half of the days lay between 55.72 and 103.29.
+
+## The conclusion
+
+Moving a flexible load (washing machine, water heater, car charging) to the cheapest hour cuts its energy cost by 26.7 % against the average price; doing it in the most expensive hour makes it 56.3 % dearer. It is a result about the energy price in one quarter, not about the whole bill.
+
+## What I cannot claim
+
+- **Not the final bill:** the power term, taxes and other charges are missing, so the percentage on the total bill will be smaller.
+- **Not the cause:** the CSV has no generation data, so I cannot say the cheap hour is due to solar or wind.
+- **Not the whole year:** January–March does not represent summer, and the cheap hours may shift with the season.
+- **An average is not a forecast:** an hour's mean describes the quarter; I have not tested whether it predicts the price on a given day.
+- **PVPC only:** it says nothing about free-market tariffs.
+
+## How to repeat it
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+It recomputes the figures in this sheet from the Data School data and compares them with the saved ones; if that data is not on the machine, it uses the saved results. This is the real fragment of the [full script](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py) that computes them:
+
+<Fragmento nombre="pvpc" />

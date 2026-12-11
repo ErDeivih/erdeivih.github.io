@@ -13,11 +13,11 @@ El TFG estudia cómo conservar documentos cifrados y registrar sus versiones y p
 ## El papel de cada pieza
 
 - **Ethereum:** registra versiones, permisos y operaciones mediante contratos.
-- **IPFS Cluster:** conserva el contenido cifrado y lo replica entre nodos.
-- **Cifrado en el cliente:** prepara el archivo antes de enviarlo y permite compartir las claves de acceso.
+- **IPFS:** conserva el contenido cifrado, direccionado por su CID. En el proyecto se usa el servicio Pinata como proveedor; el código admite también un nodo propio, sin clúster de varios nodos.
+- **Cifrado en el cliente:** prepara el archivo antes de enviarlo (AES-256-GCM, con la clave protegida mediante RSA-OAEP-4096) y permite compartir las claves de acceso.
 
 ## Integridad y disponibilidad
 
-La referencia al contenido permite comprobar si corresponde al documento esperado. La disponibilidad depende de que los nodos que conservan ese contenido sigan operativos; el uso de IPFS por sí solo no garantiza su conservación.
+La referencia al contenido permite comprobar si corresponde al documento esperado. La disponibilidad depende de que alguien mantenga anclado (pineado) ese contenido; el uso de IPFS por sí solo no garantiza su conservación.
 
 El trabajo se desarrolla sobre una red de prueba. Su alcance y sus limitaciones están documentados en el [repositorio](https://github.com/ErDeivih/DocumentChain).

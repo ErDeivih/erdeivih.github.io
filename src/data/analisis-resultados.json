@@ -1,0 +1,338 @@
+{
+  "cobertura": {
+    "fecha": "10/11/2026",
+    "ediciones": 867,
+    "completas": 206,
+    "porcentaje": 23.760092272203,
+    "no_recuperables": 178,
+    "recuperables": 689,
+    "porcentaje_recuperables": 29.898403483309142,
+    "en_curso": "2026-27",
+    "ediciones_cerradas": 810,
+    "completas_cerradas": 205,
+    "porcentaje_cerradas": 25.308641975308642,
+    "muestra_minima": 30,
+    "mejor": {
+      "temporada": "2024-25",
+      "ediciones": 79,
+      "completas": 41,
+      "porcentaje": 51.89873417721519
+    },
+    "peor": {
+      "temporada": "2019-20",
+      "ediciones": 56,
+      "completas": 1,
+      "porcentaje": 1.7857142857142858
+    },
+    "temporadas": [
+      {
+        "temporada": "2012-13",
+        "ediciones": 3,
+        "completas": 2,
+        "porcentaje": 66.66666666666667
+      },
+      {
+        "temporada": "2013-14",
+        "ediciones": 46,
+        "completas": 5,
+        "porcentaje": 10.869565217391305
+      },
+      {
+        "temporada": "2014-15",
+        "ediciones": 61,
+        "completas": 18,
+        "porcentaje": 29.508196721311474
+      },
+      {
+        "temporada": "2015-16",
+        "ediciones": 65,
+        "completas": 9,
+        "porcentaje": 13.846153846153847
+      },
+      {
+        "temporada": "2016-17",
+        "ediciones": 58,
+        "completas": 6,
+        "porcentaje": 10.344827586206897
+      },
+      {
+        "temporada": "2017-18",
+        "ediciones": 60,
+        "completas": 10,
+        "porcentaje": 16.666666666666668
+      },
+      {
+        "temporada": "2018-19",
+        "ediciones": 61,
+        "completas": 9,
+        "porcentaje": 14.754098360655737
+      },
+      {
+        "temporada": "2019-20",
+        "ediciones": 56,
+        "completas": 1,
+        "porcentaje": 1.7857142857142858
+      },
+      {
+        "temporada": "2020-21",
+        "ediciones": 31,
+        "completas": 16,
+        "porcentaje": 51.61290322580645
+      },
+      {
+        "temporada": "2021-22",
+        "ediciones": 66,
+        "completas": 12,
+        "porcentaje": 18.181818181818183
+      },
+      {
+        "temporada": "2022-23",
+        "ediciones": 70,
+        "completas": 32,
+        "porcentaje": 45.714285714285715
+      },
+      {
+        "temporada": "2023-24",
+        "ediciones": 83,
+        "completas": 24,
+        "porcentaje": 28.91566265060241
+      },
+      {
+        "temporada": "2024-25",
+        "ediciones": 79,
+        "completas": 41,
+        "porcentaje": 51.89873417721519
+      },
+      {
+        "temporada": "2025-26",
+        "ediciones": 71,
+        "completas": 20,
+        "porcentaje": 28.169014084507044
+      },
+      {
+        "temporada": "2026-27",
+        "ediciones": 57,
+        "completas": 1,
+        "porcentaje": 1.7543859649122806
+      }
+    ]
+  },
+  "pvpc": {
+    "filas": 2184,
+    "fechas": 92,
+    "primera_fecha": "2024-01-01",
+    "dias_atipicos": [
+      {
+        "fecha": "2024-03-31",
+        "horas": 23
+      },
+      {
+        "fecha": "2024-04-01",
+        "horas": 1
+      }
+    ],
+    "filas_trimestre": 2183,
+    "media": 112.16931745304626,
+    "confianza": 95,
+    "replicas": 10000,
+    "semilla": 2026,
+    "bloque_dias": 7,
+    "autocorr_lag1_barata": 0.678884989535155,
+    "n_por_hora": {
+      "minimo": 90,
+      "maximo": 91
+    },
+    "barata": {
+      "hora": 4,
+      "media": 82.2223076923077,
+      "n": 91,
+      "intervalo": [
+        71.43735439560439,
+        92.92992857142859
+      ],
+      "cuartiles": [
+        55.72,
+        103.285
+      ]
+    },
+    "cara": {
+      "hora": 20,
+      "media": 175.31131868131868,
+      "n": 91,
+      "intervalo": [
+        156.72665109890107,
+        192.88573076923075
+      ],
+      "cuartiles": [
+        129.335,
+        225.255
+      ]
+    },
+    "diferencia_pct": 26.69804046304757,
+    "sobre_media_pct": 56.2916871226425
+  },
+  "f1": {
+    "fecha": "2026-11-16",
+    "filas": 26313,
+    "unicas": 26224,
+    "duplicadas": 89,
+    "sin_parrilla": 266,
+    "evaluadas": 25958,
+    "carreras": 1169,
+    "temporadas": 77,
+    "primera": 1950,
+    "ultima": 2026,
+    "total": 138297,
+    "no_clasificados": 70799,
+    "cuota": 51.19344598942855,
+    "peso_en_parrilla": 38.79728792665074,
+    "intervalo": [
+      50.38045201435393,
+      52.00186101230129
+    ],
+    "confianza": 95,
+    "media_bruta": 5.327721704291548,
+    "media_reordenados": 2.0070497891357713
+  },
+  "futbol": {
+    "fecha": "2026-11-16",
+    "periodo": [
+      "2012-13",
+      "2026-27"
+    ],
+    "registrados": 328100,
+    "partidos": 321326,
+    "fuera": 6774,
+    "cobertura_partidos": 97.935385553185,
+    "tramos_partidos": 321326,
+    "modalidades": {
+      "desconocida": {
+        "partidos": 312977,
+        "goles_por_partido": 6.027059496384719,
+        "ventaja": 0.43251421030938375,
+        "suelo_poisson": 0.00860107231325512
+      },
+      "sala": {
+        "partidos": 8349,
+        "goles_por_partido": 7.792430231165409,
+        "ventaja": 0.4955084441250449,
+        "suelo_poisson": 0.05987910523302439
+      },
+      "total": {
+        "partidos": 321326,
+        "goles_por_partido": 6.072929050248034,
+        "ventaja": 0.4341509868482476,
+        "suelo_poisson": 0.008520836678278255
+      }
+    },
+    "tramos": {
+      "aficionados": {
+        "inicio": {
+          "partidos": 16130,
+          "goles_por_partido": 3.78,
+          "suelo_poisson": 0.03000438901558217
+        },
+        "medio": {
+          "partidos": 16758,
+          "goles_por_partido": 3.77,
+          "suelo_poisson": 0.029397855672287646
+        },
+        "final": {
+          "partidos": 17587,
+          "goles_por_partido": 3.966,
+          "suelo_poisson": 0.029433136497496945
+        }
+      },
+      "base": {
+        "inicio": {
+          "partidos": 84427,
+          "goles_por_partido": 6.689,
+          "suelo_poisson": 0.01744600491911661
+        },
+        "medio": {
+          "partidos": 90710,
+          "goles_por_partido": 6.313,
+          "suelo_poisson": 0.016351077709299153
+        },
+        "final": {
+          "partidos": 95714,
+          "goles_por_partido": 6.479,
+          "suelo_poisson": 0.016125839322614733
+        }
+      }
+    }
+  },
+  "ventaja": {
+    "fecha": "2026-12-11",
+    "temporada": "2025-26",
+    "confianza": 95,
+    "replicas": 10000,
+    "replicas_resta": 100000,
+    "semilla": 2026,
+    "regiones": {
+      "castilla-leon": {
+        "partidos": 4238,
+        "grupos": 31,
+        "grupo_min": 1,
+        "grupo_max": 306,
+        "ventaja": 0.5313827277017461,
+        "intervalo": [
+          0.46878793259809365,
+          0.597227053570534
+        ],
+        "delta": [
+          0.46676494893447196,
+          0.5960005064690203
+        ]
+      },
+      "extremadura": {
+        "partidos": 3626,
+        "grupos": 35,
+        "grupo_min": 3,
+        "grupo_max": 380,
+        "ventaja": 0.4429123000551572,
+        "intervalo": [
+          0.3860721311150634,
+          0.5062262288571161
+        ],
+        "delta": [
+          0.38404475920488407,
+          0.5017798409054304
+        ]
+      }
+    },
+    "conjunta": {
+      "partidos": 7864,
+      "ventaja": 0.49059003051881994
+    },
+    "excluidos": {
+      "programados": 52,
+      "desconocido": 12
+    },
+    "tamano_grupos": {
+      "min": 1,
+      "max": 380
+    },
+    "resta": {
+      "valor": 0.08847042764658891,
+      "intervalo": [
+        0.001382363103427719,
+        0.17561664320420894
+      ],
+      "delta": [
+        0.0010585022669534067,
+        0.1758823530262244
+      ]
+    }
+  },
+  "sha256": {
+    "cobertura": "0c65820ba5fca4b1ca42e13052a78d0a36d45cbada0a731684957b823d9a4469",
+    "pvpc": "dc8c6786bf2a33efe221a61b399e931ce2d77177195c93de40100716a8142228",
+    "f1": "ef687e99c939062a08af36109a2a0e273cf82268847106c2e86240f2636ca948",
+    "futbol_totales": "5dbaf6bc8d4cf76bb2086b4bca8e8f0f7c8d5c4e201515d026ef761269e4b372",
+    "futbol_tramos": "b76484db3711b673c96697773a982cc0bb9a2cd942f0a142960bcb1244de9524",
+    "futbol_documentacion": "05dfccbc5917f4bea9fef6b09bb98e9602c42fc45a6b051351fc27401ecc7984",
+    "ventaja": "a5f3457bb64873ef3dc15c88a0fcfd9799259223914a1eefeb1a8a9575d5b937",
+    "f1_validacion": "b4c54064fd442455ef29e466cfba4ce446ebb20c4a7109e4733f75db0df939db"
+  }
+}

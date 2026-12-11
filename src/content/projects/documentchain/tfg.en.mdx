@@ -1,0 +1,54 @@
+---
+type: "tab"
+lang: "en"
+project: "documentchain"
+tab: "tfg"
+label: "The thesis"
+order: 5
+---
+
+## The work in a few lines
+
+DocumentChain is my final degree project for the Computer Engineering degree at the University of Salamanca. The thesis is dated July 2026 (55 pages and seven annexes) and was supervised by two lecturers from the Department of Computer Science and Automation.
+
+It starts from a specific question: today it is easy to store, share and version files, but much harder to prove afterwards that a document was not altered, that it matches a particular version, or that only the right people could see it. The proposal splits the responsibility across three layers.
+
+| Layer | What it does | Built with |
+| --- | --- | --- |
+| Content | Stores the encrypted file off-chain, addressed by its CID | IPFS (the thesis uses the Pinata pinning service; the code also supports your own node) |
+| Evidence | Records hashes, versions, signatures, permissions and events; it does not store the document | `DocumentRegistry.sol` contract in Solidity (OpenZeppelin), local Hardhat network |
+| Privacy | Encrypts in the browser before anything is sent | Web Crypto API: AES-256-GCM for the file and RSA-OAEP-4096 for its key |
+
+The server coordinates but never receives the file in the clear. Every write operation (upload, version, share, revoke, sign) follows a *prepare/confirm* pattern: the backend prepares the record, the person signs the transaction with their wallet, and only then is it confirmed. It was the hardest part, because the database and the chain do not share a transaction.
+
+## Six objectives
+
+1. **Identity:** sign-up, sign-in and several wallets per user, linked by signing a challenge.
+2. **Verifiable record:** every operation emits an event in the contract.
+3. **Protected content:** client-side encryption; when sharing, the document key is re-encrypted for the recipient.
+4. **Versions:** a new version never rewrites history; restoring creates another version.
+5. **Signature and public verification:** an ECDSA signature validated in the contract, and a document can be checked by file, CID or chain identifier without an account.
+6. **Permissions:** owner, editor and reader, with sharing, revoking and transferring ownership.
+
+## How it was planned
+
+Unified Process in four phases and 13 iterations, with 43 use cases in nine packages. It ran from 3 November 2025 to 26 June 2026 (169 working days). The use case points estimate came to 1,354 hours and the schedule ended up almost exactly matching that effort.
+
+## What was tested and how it went
+
+- **Functional flows:** the thesis lists nine (private and public upload, versions, sharing with permissions, wallet signing, ownership transfer, download with integrity check, public verification and admin role management), all marked as passing.
+- **Contract:** the thesis cites 127 automated tests, with 100 % line, 100 % function and 91.27 % branch coverage. Slither reports no high or medium severity issues (144 informational notices in its report).
+- **What I checked myself on the public copy** (11 Dec 2026): the GitHub repository ships an earlier version of the suite with 108 tests, of which 106 pass; the two failures are about archiving and unarchiving a document that is already in that state. I have not re-run the 127 from the thesis.
+- **Full local walkthrough** (upload an encrypted document, upload a new version, share, revoke, verify a file and a tampered file): I repeated it for the screenshots on this page, on a Hardhat chain, an IPFS node and PostgreSQL in Docker.
+
+## Limits the thesis itself acknowledges
+
+- It was only validated on a local network; a testnet or mainnet would bring gas, variable confirmation times and less controlled external services.
+- The contract has not had a professional audit.
+- IPFS addresses by content but does not guarantee the file stays available: someone has to keep it pinned.
+- Encryption protects the content, not the metadata (users, versions, permissions, events).
+- Security depends on each person looking after their wallet and recovery key.
+- The signature is cryptographic, not a qualified electronic signature (eIDAS), and does not replace formal certification.
+- One person built it in about six months; the mobile app, collective signing and a public deployment were left out.
+
+The thesis concludes that the objectives were met within the agreed scope and that the result is a viable academic prototype, not a product ready for a company.

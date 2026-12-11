@@ -1,19 +1,19 @@
 ---
 type: project
 lang: en
-title: Cesta
-description: 'A weekly grocery comparison across six supermarkets: price per unit,
+title: Merke
+description: 'A weekly grocery comparison across seven supermarkets: price per unit,
   price history and measured data quality.'
-tagline: Compare the weekly shop across six supermarkets by price per unit, without
+tagline: Prototype · Compare the weekly shop across seven supermarkets by price per unit, without
   counting conditional offers as a discount.
-image: /projects/compra-alimentacion/01-compra.png
-imageAlt: Milk search in Cesta with 40 results, price per unit and supermarket comparison
+image: /projects/compra-alimentacion/buscar-leche-11dic.png
+imageAlt: Semi-skimmed milk search in Merke with price per litre and supermarket comparison
 color: '#b5c98a'
 status: active
 year: '2026'
 role: 'Personal project: data, pipeline, backend and frontend'
-highlight: Cross-chain matching with a measured precision of 91.1% over 4,804 barcode-verified
-  pairs.
+highlight: Cross-chain matching with a measured precision of 91.1% over 1,981 matches
+  (a bank of 4,804 barcode-verified pairs, 26 Sep 2026).
 tags:
 - ETL
 - data quality
@@ -24,44 +24,47 @@ stack:
 - DuckDB
 - PostgreSQL
 - FastAPI
-order: 2
+order: 4
 featured: true
 captures:
-- src: /projects/compra-alimentacion/390-compra.png
-  alt: Búsqueda de la compra con precio por unidad
-  caption: 'The demo search on mobile: unit price and cross-chain comparison.'
-- src: /projects/compra-alimentacion/390-listas.png
-  alt: Listas de la compra guardadas
-  caption: Saved weekly lists at 390 px with what is still to pick.
-- src: /projects/compra-alimentacion/390-vacio.png
-  alt: Estado vacío de Cesta con el buscador en pie
-  caption: 'Empty state at 390 px: no lists, and search is still available.'
+- src: /projects/compra-alimentacion/buscar-leche-11dic.png
+  alt: Results for "leche semidesnatada" in Merke, with price per litre and cheapest chain
+  caption: A real search with the prices of 11 Dec 2026; each card is an equivalent product across several chains, with its price per litre.
+- src: /projects/compra-alimentacion/comparar-precio-por-litro.png
+  alt: Table of a lactose-free semi-skimmed milk across six chains with price per litre and difference from the best
+  caption: Six equivalent products, one per chain, sorted by price per litre (not always the same item); the last row, a 1.2 l pack, is 179 % more expensive than the first.
+- src: /projects/compra-alimentacion/lista-total-por-cadena.png
+  alt: Shopping list with the basket total at each chain and the items each one lacks
+  caption: The demo's list (sample from 15 Nov 2026) with the total at each chain and how many items it does not sell; the cheapest only counts if it has the whole list.
+- src: /projects/compra-alimentacion/movil-comparar-390.png
+  alt: Milk comparison page on mobile, with the saving against the most expensive chain
+  caption: 'The comparison at 390 px with the data from 11 Dec 2026: the cheapest alternative and how much it saves.'
 demo: https://erdeivih.github.io/cesta-demo/
 repo: https://github.com/ErDeivih/cesta
-clave: Compares the weekly shop across six chains by unit price; 91.1% matching over
-  4,804 pairs.
+clave: Compares the weekly shop across seven chains by unit price; 91.1% matching over
+  1,981 matches (a bank of 4,804).
 thumb: /projects/compra-alimentacion/thumb.png
 ---
 
-Cesta answers one concrete question: "this shopping list — where is it cheapest, and how much do I
+Merke (formerly Cesta) answers one concrete question: "this shopping list — where is it cheapest, and how much do I
 save?". Without inventing prices, without counting conditional offers as a real discount and without
 comparing euros per kilo with euros per litre.
 
 ## What it is, what it is for and what I built
 
-**What it is.** A weekly grocery comparator across six supermarkets: search a product, compare unit price and keep lists and price history.
+**What it is.** A weekly grocery comparator across seven supermarkets: search a product, compare unit price and keep lists and price history.
 
 **What it is for.** To decide which chain makes the weekly shop cheaper and to compare like with like: same product, same unit, same day.
 
 **What I built.** Catalogue collection and normalisation, cross-chain matching with barcode ground truth, the application backend and front end, and the published demo with its empty, loading and error states.
 
-**Decision I can point to:** Before comparing prices I match products by barcode: the 91.1% is measured against that ground truth, not against my own estimate.
+**Decision I can point to:** Before comparing prices I match products by barcode: the 91.1% precision (26 Sep 2026) is measured against that ground truth over 1,981 matches, not against my own estimate.
 
 **What I did not do.** I do not count conditional offers as a discount or invent prices when the data is missing. There is no native app and no user accounts in the demo: the demo data is an embedded sample.
 
 ## The problem
 
-Doing the weekly shop well is a data decision that nobody solves from a phone today: six chains,
+Doing the weekly shop well is a data decision that nobody solves from a phone today: seven chains,
 prices that change daily, formats that are not comparable (a one-litre carton is not a 33 cl can),
 offers that only apply with a loyalty card and a history the shopper cannot consult. The chains offer
 no consumer API, so the only lawful route is collecting the public catalogue and working with it
@@ -81,14 +84,21 @@ carefully.
 - **Store:** a working SQLite database, Parquet and DuckDB for analysis and PostgreSQL for the API.
 - **Collection:** HTTP with `httpx` and `curl-cffi`, plus a real browser for Alcampo's WAF; a daily
   pass orchestrated locally.
-- **Product identity:** by **EAN** when available (48.5% of the catalogue) and by matching rules when
-  not. Precision is measured against barcode truth: **91.1%** over 4,804 pairs.
+- **Product identity:** by **EAN** when available (48.5% of the catalogue; Alcampo and Aldi publish
+  none) and by matching rules when not. Matching measured against barcode ground truth (26 Sep 2026):
+  a bank of 4,804 pairs (1,804 certain by EAN and 3,000 confusable negatives). The matcher joined
+  1,981, of which 177 were false: **precision 91.1% (95% CI 89.7–92.2%) over 1,981 matches**. By name
+  alone, with no barcode, precision drops to 61.4%. The 100% coverage is by construction, because
+  the EAN matches by itself.
 - **Comparison unit:** euros per kilo or per litre on every line, so a carton is not compared with a
   can.
 - **Explicit rules:** card, coupon or online-only offers are not subtracted; a missing value is
   declared as a gap, never filled with zeros.
-- **Measured volume:** 6 chains, 65 days and 2,866,370 history rows; 39,164 comparable products with
-  a price and 8,846 priced in two or more chains.
+- **Measured volume:** data from 11 Dec 2026: **7 chains** with a price today (Lupa has only 3 days
+  of history; the other six, between 56 and 93), **95 days** of history, **45,723** comparable
+  products with a price and **9,768** priced in two or more chains. Warning: that day's ingestion is
+  recorded as `fallo` (`pasada_no_ok`), so these are the figures from the last successful pass. The
+  2,866,370 history rows are from 11 Nov 2026 and have not been recalculated.
 - **KPI per chain and day:** coverage, freshness, comparability and quality, each with its number
   and verdict.
 
@@ -104,12 +114,14 @@ carefully.
   per date.
 - **Data quality and debugging:** identity by EAN, unit rules, coverage guards and a measured — not
   estimated — matching precision.
-- **ETL:** six sources collected, normalised into a shared contract and published into a daily
+- **ETL:** seven sources collected, normalised into a shared contract and published into a daily
   history.
 - **Data models and Data Marts:** price history, comparable catalogue and comparison aggregates.
 - **Reports and decisions:** a home page with the basket cost, a per-chain comparison and a product
-  sheet with history. On the example basket of 8 products, the possible saving is €6.78 (−28%)
-  against the most expensive chain.
+  sheet with history. With the catalogue of 11 Nov 2026, a basket of 8 products has **€9.15 of
+  possible saving (−38%)**: the product-by-product sum of the difference between the dearest and the
+  cheapest price (dearest-price base: €24.15). It counts unconfirmed equivalents and does not
+  subtract conditional offers. It is a snapshot of that day, not a guaranteed saving.
 
 ## Real state
 

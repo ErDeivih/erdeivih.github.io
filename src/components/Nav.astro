@@ -17,14 +17,16 @@ const navItems = [
 const withPrefix = (loc: string) => {
   // Ruta actual sin el prefijo de idioma, y de ahí a la ruta en el idioma pedido.
   const sinPrefijo = pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/";
-  return localePath(loc, sinPrefijo);
+  // La 404 no existe en el otro idioma: el selector vuelve a la portada.
+  const destino = sinPrefijo.replace(/\/404\/?$/, "/") || "/";
+  return localePath(loc, destino);
 };
 ---
 
 <header class="sticky top-0 z-40 border-b border-foreground bg-background/95 backdrop-blur">
   <nav class="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-5 py-4 sm:px-8" aria-label="Principal">
     <a href={localized("/")} class="nav-brand font-display text-lg tracking-[-.05em]"><span class="hidden sm:inline">{site.name}</span><span class="sm:hidden">{site.brand}</span><span class="text-primary">/</span></a>
-    <div class="flex items-center gap-4 sm:gap-7">
+    <div class="flex items-center gap-2 sm:gap-7">
       <ul class="hidden items-center gap-7 md:flex">
         {navItems.map(item => <li><a class="kicker underline-offset-4 hover:underline" href={item.href}>{item.label}</a></li>)}
       </ul>

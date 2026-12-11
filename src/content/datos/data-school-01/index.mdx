@@ -1,50 +1,78 @@
 ---
 title: La factura de la luz
-description: 'Ficha de datos en preparación sobre finanzas: ingresos, gastos y ahorro
-  con un dataset de Data School.'
+description: "Precios horarios reales del PVPC del primer trimestre de 2024: consumir en la hora más barata cuesta un 26,7 % menos de energía que al precio medio."
 source: Data School
 status: publicada
 order: 1
+datos: reales
+n: "2.183 precios horarios"
+date: "1 ene–31 mar 2024"
 concepts:
 - Series temporales
 - Granularidad
-- Media y mediana
-- Correlación
-clave: La hora más barata fue las 4:00 (82,22 €/MWh) frente a una media de 112,14
-  €/MWh en 2.184 precios horarios del PVPC.
-claveEn: The cheapest hour was 4:00 (€82.22/MWh) against an average of €112.14/MWh
-  across 2,184 hourly PVPC prices.
+- Media e intervalo
+- Referencia (baseline)
+clave: "A las 4:00 el MWh costó 82,22 € de media (IC 95 % 71,44–92,93) frente a 112,17 € de media del trimestre: un 26,7 % menos. A las 20:00, 175,31 € (+56,3 %). Datos reales de Red Eléctrica, 2.183 horas."
+claveEn: "At 4:00 the MWh cost €82,22 on average (95 % CI 71,44–92,93) against a quarterly average of €112,17: 26,7 % less. At 20:00, €175,31 (+56,3 %). Real Red Eléctrica data, 2.183 hours."
 casoUrl: https://erdeivih.github.io/data-school-site/casos/finanzas.html
-image: /datos/data-school-01/390-finanzas.png
-imageAlt: Ficha de la factura de la luz con precios horarios del PVPC
 stack:
 - Python
 - pandas
-- HTML
+- NumPy
 - REE API
 ---
 
-## Qué hace
+import Fragmento from "../../../components/Fragmento.astro";
 
-Analiza **2.184 precios horarios del PVPC** del primer trimestre de 2024, publicados por Red Eléctrica, y calcula a qué hora conviene consumir.
+## La pregunta
 
-## Para qué sirve
+¿A qué hora conviene poner la lavadora? Con el precio por hora del PVPC, la pregunta es cuánto cambia el coste de la energía según **cuándo** se consume, no solo cuánto. Si la hora no importara, el precio medio de cada hora del día no se distinguiría del precio medio global: esa es la observación que refutaría la conclusión.
 
-Para decidir cuándo poner la lavadora o la calefacción y ver cuánto pesa **cuándo** se gasta, no solo cuánto.
+## Los datos
 
-## Fases
+- **Origen:** API de Red Eléctrica (apidatos.ree.es; PVPC, precio horario en €/MWh), consultada por Data School el 14 de noviembre de 2026 según su ficha; la huella SHA-256 del fichero empieza por `dc8c6786bf2a`. **Datos reales**, no sintéticos.
+- **Periodo y n:** del 1 de enero al 31 de marzo de 2024, **2.183 precios horarios**: 90 días de 24 horas y el 31 de marzo con 23 por el cambio de hora.
+- **Qué se descarta:** el fichero trae 2.184 filas en 92 fechas; la última es una hora suelta con fecha 1 de abril, fuera del trimestre. No se usa.
+- **Qué no está:** el término de potencia, los impuestos ni la generación.
 
-- **Hecho:** descarga y validación de 2.184 filas (91 días × 24 h), agregación por mes y hora, media y mediana, simulación de 270 kWh y página HTML con las gráficas.
-- **Pendiente:** término de potencia e impuestos; la causa solar o eólica no se puede afirmar porque el CSV no trae generación.
+## Cómo se calcula
 
-## Decisión técnica
+| Paso | Operación | Comprobación |
+|---|---|---|
+| 1 | Cargar el CSV y validar su estructura | 2.184 filas en 92 fechas, sin horas repetidas ni precios vacíos; el 31/03 tiene 23 horas y el 01/04 una |
+| 2 | Quedarse con el trimestre (fechas anteriores al 1/04) | 2.183 filas |
+| 3 | Agrupar por hora del día y calcular la media de cada hora | 23 grupos de 91 precios y uno de 90 (la hora 2, por el cambio de hora) |
+| 4 | Comparar cada hora con la media del trimestre (la referencia) | Comparación descriptiva con la media del trimestre (referencia fija): se muestra si el intervalo de la hora incluye esa media. No es un contraste formal: no incluye la incertidumbre de la media ni la selección de la hora extrema entre 24 |
+| 5 | Intervalo del 95 % de la media de una hora: bootstrap por bloques circulares de 7 días (la misma muestra de días para las 24 horas) | 10.000 remuestreos con semilla fija 2026 (los días seguidos están correlados: autocorrelación lag-1 de 0,68 en la hora barata) |
 
-Comparo media y mediana y valido que hay 2.184 filas (91 días × 24 h) antes de agregar. Sin ese control, una hora mal medida cambia la conclusión.
+## El resultado
 
-## Stack
+| Hora | Precio medio (€/MWh) | IC 95 % | n | Frente a la media |
+|---|---:|---:|---:|---:|
+| 4:00 | **82,22** | 71,44–92,93 | 91 | −26,7 % |
+| Media del trimestre | 112,17 | | 2.183 | referencia |
+| 20:00 | **175,31** | 156,73–192,89 | 91 | +56,3 % |
 
-- Python · pandas · HTML autónomo · API de REE
+Los intervalos de las 4:00 y de las 20:00 no incluyen la media del trimestre: la hora importa. El intervalo es por bloques de 7 días: con días independientes saldría la mitad de ancho y subestimaría la incertidumbre. Un matiz: la hora barata lo es de media, no cada día. Una cuarta parte de los días el precio a las 4:00 superó 103,29 €/MWh, y la mitad central de los días estuvo entre 55,72 y 103,29.
 
-## Qué aprendí
+## La conclusión
 
-Con 2.184 precios horarios, la hora más barata fue las **4:00 (82,22 €/MWh)** frente a una media de **112,14 €/MWh**: cuándo se gasta pesa tanto como cuánto.
+Mover un consumo flexible (lavadora, termo, carga del coche) a la hora más barata reduce el coste de la energía un 26,7 % respecto al precio medio; hacerlo en la hora más cara lo encarece un 56,3 %. Es un resultado sobre el precio de la energía de un trimestre, no sobre la factura completa.
+
+## Qué no puedo afirmar
+
+- **No es la factura final:** faltan el término de potencia, los impuestos y otros cargos, así que el porcentaje sobre la factura total será menor.
+- **No es la causa:** el CSV no trae generación, así que no puedo decir que la hora barata se deba a la solar o a la eólica.
+- **No es el año entero:** enero–marzo no representa el verano, y las horas baratas pueden cambiar con la estación.
+- **Una media no es una predicción:** la media de una hora describe el trimestre; no he evaluado si sirve para anticipar el precio de un día concreto.
+- **Solo PVPC:** no dice nada de las tarifas del mercado libre.
+
+## Cómo repetirlo
+
+```bash
+python scripts/analisis-datos.py --comprobar
+```
+
+Recalcula las cifras de esta ficha con los datos de Data School y las compara con las guardadas; si esos datos no están en el equipo, usa los resultados guardados. Este es el fragmento real del [script completo](https://github.com/ErDeivih/erdeivih.github.io/blob/main/scripts/analisis-datos.py) que las calcula:
+
+<Fragmento nombre="pvpc" />

@@ -14,11 +14,11 @@ The degree project explores keeping encrypted documents and recording versions a
 ## Each component's role
 
 - **Ethereum:** contracts record versions, permissions and operations.
-- **IPFS Cluster:** stores encrypted content and replicates it between nodes.
-- **Client-side encryption:** prepares files before sending them and supports sharing access keys.
+- **IPFS:** stores the encrypted content, addressed by its CID. The project uses the Pinata service as provider; the code also supports your own node, with no multi-node cluster.
+- **Client-side encryption:** prepares files before sending them (AES-256-GCM, with the key protected via RSA-OAEP-4096) and supports sharing access keys.
 
 ## Integrity and availability
 
-The content reference allows checking whether it matches the expected document. Availability depends on the nodes storing that content remaining operational; IPFS alone does not guarantee retention.
+The content reference allows checking whether it matches the expected document. Availability depends on someone keeping that content pinned; IPFS alone does not guarantee retention.
 
 The project uses a development network. Its scope and limitations are documented in the [repository](https://github.com/ErDeivih/DocumentChain).

@@ -55,15 +55,19 @@ const projects = defineCollection({
 });
 
 const datos = defineCollection({
-  // Fichas de datos (Data School). El cuerpo MDX usa seis secciones fijas:
-  // Pregunta → Datos → Proceso → Hallazgo → Qué aprendí → Conceptos.
+  // Fichas de datos (Data School). El cuerpo MDX usa siete secciones fijas:
+  // Pregunta → Datos → Cómo se calcula → Resultado → Conclusión → Límites → Cómo repetirlo.
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/datos" }),
   schema: z.object({
+    lang: z.string().default("es"),
     title: z.string(),
     description: z.string(),
     source: z.string().default("Data School"),
     status: z.enum(["preparada", "en-revision", "publicada"]).default("preparada"),
     date: z.string().optional(),
+    // Qué datos usa la ficha: se muestra en la banda de la ficha y, si son sintéticos, con aviso.
+    datos: z.enum(["reales", "sinteticos"]).default("reales"),
+    n: z.string().optional(),
     order: z.number().default(0),
     concepts: z.array(z.string()).default([]),
     stack: z.array(z.string()).default([]),
