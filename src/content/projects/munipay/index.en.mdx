@@ -6,12 +6,11 @@ description: A web and Android application for a sports team's fines, payments a
   shared expenses.
 tagline: Check the team's accounts without relying on a spreadsheet.
 repo: https://github.com/ErDeivih/MuniPay
-demo: https://multas-c2fed.web.app
 color: '#3655f5'
 status: active
 year: 2025–26
 role: Product and full-stack development
-highlight: Published web version and an Android application available to download.
+highlight: 'Self-deployable: each user connects their own free Firebase; APK and web download from GitHub (v2.0.0).'
 stack:
 - Flutter
 - Dart
@@ -20,15 +19,15 @@ stack:
 - Provider
 order: 6
 featured: false
-image: /projects/munipay/01-acceso.png
-imageAlt: MuniPay sign-in screen with the login form
+image: /projects/munipay/conexion-firebase.png
+imageAlt: MuniPay "Connect your Firebase" screen on first launch
 captures:
+- src: /projects/munipay/conexion-firebase.png
+  alt: MuniPay Firebase connection screen on first launch
+  caption: 'First launch with no saved connection: the app asks for the user''s own Firebase configuration.'
 - src: /projects/munipay/390-acceso.png
   alt: Pantalla de acceso de MuniPay
   caption: The MuniPay sign-in screen at 390 px.
-- src: /projects/munipay/390-acceso-abajo.png
-  alt: Acceso de MuniPay, parte inferior
-  caption: The same sign-in screen scrolled, with the privacy notice.
 thumb: /projects/munipay/thumb.png
 ---
 
@@ -40,9 +39,9 @@ MuniPay grew out of my football team's accounts: fines, payments and expenses ke
 
 **What it is for.** To check the team's accounts without depending on a spreadsheet and to export them to Excel when needed.
 
-**What I built.** The product, the Flutter front end, authentication and data on Firebase, the Excel export and the Android release.
+**What I built.** The product, the Flutter front end, authentication and data on Firebase, the Excel export, the Android release and the self-deployable model: the app no longer ships a server of its own, it connects to the user's Firebase.
 
-**Decision I can point to:** I kept the Excel export because the team already worked from a spreadsheet: the app replaces the mess, not the habit of checking the accounts.
+**Decision I can point to:** I kept the Excel export because the team already worked from a spreadsheet: the app replaces the mess, not the habit of checking the accounts. And I untied the app from my Firebase and my signing key: an app tied to its author dies with them; now anyone can download it and connect it to their own free project.
 
 **What I did not do.** Firebase and Flutter are third-party platforms; the product, the model and the export are mine. There are no real charges or payment gateway: it records movements. I have not reviewed it for commercial use or for many teams at once.
 
@@ -52,11 +51,11 @@ Administrators record fines, payments and shared expenses. Players join with an 
 
 Summaries update when data changes. Accounts can also be exported to Excel for review outside the application.
 
-## Web and Android
+## Download and setup
 
-[The web version is available here](https://multas-c2fed.web.app) and works in the browser.
+[The download is on GitHub](https://github.com/ErDeivih/MuniPay/releases/tag/v2.0.0): an Android APK and a web version from the same Flutter codebase. There is no longer a live demo with my data: on first launch, with no saved connection, the app shows the "Connect your Firebase" screen and asks for the configuration of the **user's own** project (free Spark plan), which it validates before storing it on the device.
 
-[Download the Android version from GitHub](https://github.com/ErDeivih/MuniPay/releases/latest). Both versions share a Flutter codebase.
+The backend deploys with one command (a script for Windows and one for Linux/macOS): Firestore rules and indexes and Storage rules on the user's project, with direct links to the two manual console steps. Whoever creates their account and first team becomes administrator by construction (the rules grant that role only to the creator, in the 5 minutes after creating the team); nobody can promote themselves from inside the app. The connection can be changed or removed in Settings, and the data stays in the user's project.
 
 ## How it is organised
 
@@ -64,4 +63,4 @@ The application separates administrator and player actions. Firebase manages acc
 
 ## Development
 
-The application is published. I continue to review management workflows and the presentation of accounts.
+The v2.0.0 download is published, and I continue to review management workflows and the presentation of accounts. Verified by running it: clean code analysis, 19 app tests and 45 Firebase-rules emulator tests green, and web and APK builds passing.

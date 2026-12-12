@@ -5,12 +5,11 @@ description: Aplicación web y Android para llevar las multas, pagos y gastos co
   de un equipo deportivo.
 tagline: Consultar las cuentas del equipo sin depender de una hoja de cálculo.
 repo: https://github.com/ErDeivih/MuniPay
-demo: https://multas-c2fed.web.app
 color: '#3655f5'
 status: active
 year: 2025–26
 role: Producto y desarrollo full-stack
-highlight: Versión web publicada y aplicación Android disponible para descargar.
+highlight: 'Autodesplegable: cada usuario conecta su propio Firebase gratuito; APK y web se descargan de GitHub (v2.0.0).'
 stack:
 - Flutter
 - Dart
@@ -19,15 +18,15 @@ stack:
 - Provider
 order: 6
 featured: false
-image: /projects/munipay/01-acceso.png
-imageAlt: Pantalla de acceso de MuniPay con el formulario de inicio de sesión
+image: /projects/munipay/conexion-firebase.png
+imageAlt: Pantalla «Conecta tu Firebase» de MuniPay en el primer arranque
 captures:
+- src: /projects/munipay/conexion-firebase.png
+  alt: Pantalla de conexión a Firebase de MuniPay en su primer arranque
+  caption: 'Primer arranque sin conexión: la app pide la configuración del Firebase del propio usuario.'
 - src: /projects/munipay/390-acceso.png
   alt: Pantalla de acceso de MuniPay
   caption: La pantalla de acceso de MuniPay a 390 px.
-- src: /projects/munipay/390-acceso-abajo.png
-  alt: Acceso de MuniPay, parte inferior
-  caption: La misma pantalla de acceso desplazada, con el aviso de privacidad.
 thumb: /projects/munipay/thumb.png
 ---
 
@@ -39,9 +38,9 @@ MuniPay salió de las cuentas de mi equipo de fútbol: multas, pagos y gastos qu
 
 **Para qué sirve.** Para consultar las cuentas del equipo sin depender de una hoja de cálculo y para exportarlas a Excel cuando haga falta.
 
-**Qué he hecho yo.** El producto, el frontend en Flutter, la autenticación y la base de datos en Firebase, la exportación a Excel y la publicación de la versión Android.
+**Qué he hecho yo.** El producto, el frontend en Flutter, la autenticación y la base de datos en Firebase, la exportación a Excel, la publicación de la versión Android y el modelo autodesplegable: la app ya no trae ningún servidor, se conecta al Firebase del propio usuario.
 
-**Decisión que puedo señalar:** Mantuve la exportación a Excel porque el equipo ya trabajaba con una hoja: la app sustituye el caos, no el hábito de revisar las cuentas.
+**Decisión que puedo señalar:** Mantuve la exportación a Excel porque el equipo ya trabajaba con una hoja: la app sustituye el caos, no el hábito de revisar las cuentas. Y desaté la app de mi Firebase y de mi clave de firma: una app atada a su autor muere con él; ahora cualquiera la descarga y la conecta a su proyecto gratuito.
 
 **Qué no he hecho.** Firebase y Flutter son plataformas de terceros; el producto, el modelo y la exportación son míos. No hay cobros reales ni pasarela de pago: registra movimientos. No he revisado la app para uso comercial ni para muchos equipos a la vez.
 
@@ -51,11 +50,11 @@ El administrador registra multas, pagos y gastos compartidos. Los jugadores acce
 
 Los resúmenes se actualizan cuando cambian los datos. También se pueden exportar a Excel para revisar las cuentas fuera de la aplicación.
 
-## Web y Android
+## Descarga y puesta en marcha
 
-[La versión web está disponible aquí](https://multas-c2fed.web.app) y se utiliza desde el navegador.
+La [descarga está en GitHub](https://github.com/ErDeivih/MuniPay/releases/tag/v2.0.0): APK para Android y versión web, desde la misma base de código en Flutter. Ya no hay una demo en vivo con mis datos: al primer arranque, sin conexión guardada, la app muestra la pantalla «Conecta tu Firebase» y pide la configuración del proyecto **del propio usuario** (plan gratuito Spark), que valida antes de guardar en el dispositivo.
 
-La [versión Android se descarga desde GitHub](https://github.com/ErDeivih/MuniPay/releases/latest). Ambas versiones comparten la misma base de código en Flutter.
+El backend se despliega con un comando (script para Windows y para Linux/macOS): reglas e índices de Firestore y Storage en el proyecto del usuario, con enlaces directos a los dos ajustes manuales de la consola. Quien crea su cuenta y su primer equipo queda como administrador por construcción (las reglas solo conceden ese papel al creador, en los 5 minutos siguientes a crear el equipo); nadie puede autoascenderse desde la app. La conexión se puede cambiar o borrar en Ajustes, y los datos quedan en el proyecto del usuario.
 
 ## Cómo está organizada
 
@@ -63,4 +62,4 @@ La aplicación distingue las acciones del administrador y las del jugador. Fireb
 
 ## Desarrollo
 
-La aplicación está publicada y sigo revisando los recorridos de gestión y la presentación de las cuentas.
+La descarga v2.0.0 está publicada y sigo revisando los recorridos de gestión y la presentación de las cuentas. Comprobado con ejecución real: análisis de código limpio, 19 pruebas de la app y 45 del emulador de reglas de Firebase en verde, y builds de web y APK correctos.
