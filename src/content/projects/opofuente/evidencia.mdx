@@ -1,0 +1,29 @@
+---
+type: "tab"
+project: "opofuente"
+tab: "evidencia"
+label: "Evidencia verificable"
+order: 2
+---
+
+## El problema
+
+Una academia con 17.945 preguntas acumulaba 75 claves erróneas confirmadas por doble revisión, sin la evidencia del temario asociada en el momento de publicar. Si una clave está mal, el estudiante aprende algo falso.
+
+## Qué hace
+
+Recupera en local, sobre 12.066 fragmentos del temario con procedencia y versión de fuente, el fragmento que decide cada pregunta dudosa localizada y lo adjunta a la publicación con un aviso de «clave dudosa». El gancho del publicador nunca toca la clave ni las opciones publicadas: solo añade la evidencia y el aviso, y si falta el mapa publica igual.
+
+## Cómo se mide
+
+Conjunto de revisión contrastada: 36 preguntas con fragmento decisorio (35 claves erróneas confirmadas y 1 correcta). La búsqueda usa solo el enunciado, sin clave, opciones ni explicación. «Recall@5» significa: en cuántas de esas 36 el fragmento decisorio aparece entre los 5 primeros resultados.
+
+- **BM25: 0,861** (intervalo del 95 %: 0,713–0,939). Es decir, encuentra la evidencia en 31 de los 36 casos con oro.
+- TF-IDF: 0,583. Híbrido de ambos: 0,806. Los intervalos de BM25 y del híbrido se solapan, así que no se afirma que uno gane al otro.
+- La búsqueda semántica (LSA) rinde mucho menos aquí (0,417): la etiqueta de laboratorio favorece a los métodos léxicos, y así quedó declarado.
+
+## Resultado y límite honesto
+
+Extremo a extremo, la evidencia decisoria aparece en **31 de 98 dudas firmes (32 %)**: el 0,861 es recall condicionado a que exista fragmento decisorio, no la tasa sobre todas las dudas. Y el cuello de botella no es recuperar el fragmento, sino adjudicar qué opción sostiene: el detector léxico solo detectó **3 de 35** claves erróneas; una segunda versión de reglas llegó a 2. Se probó además un cross-encoder neuronal local (entrenado en inglés, sobre texto jurídico español): con umbral agresivo detectaba 9, pero apoyaba la clave falsa en 8, así que **no se adoptó**. El siguiente paso es la adjudicación con un modelo adecuado al dominio, no otro recuperador.
+
+Es una muestra pequeña y de preguntas difíciles ya disputadas: cifras de laboratorio, no del banco completo.

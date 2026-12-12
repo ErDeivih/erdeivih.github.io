@@ -1,0 +1,29 @@
+---
+type: "tab"
+lang: "en"
+project: "compra-alimentacion"
+tab: "calidad"
+label: "Price quality"
+order: 2
+---
+
+## The problem
+
+Merke once compared a price per bottle with a price per litre and announced a 102,896% saving. The 8 Dec 2026 audit also found "90-day" windows computed by rows and detergents whose "75 washes" were read as 75 litres. Without an automatic gate, the same error would come back silently.
+
+## What it does
+
+The guardrail turns those four fixes into invariants checked on every new batch before publishing: it runs inside the publishing step, before the version is created and before the pointer moves. If a batch brings the defects back, it does not ship, the last healthy version keeps being served, and a quarantine report lists the affected products without touching the raw data.
+
+There are two levels, deliberately: some findings block the batch (mixed units in a group, a 90-day window that is not a calendar window, "washes" labelled as litres) and others go to quarantine without stopping it (zero unit price, isolated price jumps). The washes rule blocks with two or more products; a single stray row goes to quarantine, because one residual row once held up 7 versions for three days.
+
+## How it is measured
+
+- 46 automated tests green, with fixtures from the real audit (the group mixing €/unit with €/litre, the "75 washes" fabric softener, the row-based 90-day window).
+- A catalogue-only pass over the 84 versions published since October: **82 would have been blocked** for really bringing those defects (a lower bound: the full pass can only block more). The only two that pass are the ones after the fix.
+- The current batch passes the full evaluation in **~20–35 s over 4.4 million rows**, with no blocks.
+- Price-jump detection: in a hand-labelled sample of 24 alerts there was no real pricing error; half flag series breaks from format corrections (109 detected in the current batch). It works as a review warning, not as a block.
+
+## Honest limit
+
+The gate watches the batch, not the screen: the interface's "cheapest" still depends on its own regression test.

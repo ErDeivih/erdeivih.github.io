@@ -1,0 +1,72 @@
+---
+type: project
+title: airport-fx
+description: 'Plataforma de datos de tipos de cambio que se puede romper y recuperar:
+  ingesta idempotente, incidentes ensayados, salud con alertas y CI con contrato vivo.'
+tagline: Una plataforma de datos que se puede romper y recuperar, con los incidentes ensayados.
+repo: https://github.com/ErDeivih/airport-fx-data-platform
+image: /projects/airport-fx/ensayos.png
+imageAlt: Terminal con la salida de los ensayos de incidentes de airport-fx, todos en verde
+color: '#0e7490'
+status: active
+year: '2026'
+role: 'Proyecto personal: plataforma de datos, ingesta y DevOps'
+highlight: 'Backfill de 365 días con kill a mitad y reanudación: estado idéntico, RPO 0; 76 pruebas y contrato vivo contra la API real.'
+tags:
+- ingesta de datos
+- DevOps
+- observabilidad
+- calidad de datos
+stack:
+- Python
+- Parquet
+- Docker
+- GitHub Actions
+- uv
+order: 8
+featured: false
+captures:
+- src: /projects/airport-fx/ensayos.png
+  alt: Salida de terminal de los tres ensayos de incidentes de airport-fx, todos superados
+  caption: 'Los tres ensayos (servidor que falla, respuesta incompleta y kill real) en verde, con sus tiempos medidos.'
+clave: 'Ingesta diaria de tipos de cambio idempotente y recuperable: matar el proceso a mitad no pierde ni duplica nada.'
+thumb: /projects/airport-fx/thumb.png
+---
+
+## Qué es, para qué sirve y qué he hecho
+
+**Qué es.** Una plataforma de datos de tipos de cambio (ECB y dos bancos centrales vía Frankfurter) pensada para operar: ingesta diaria, validación semántica, bronze particionado en Parquet con huella lógica, salud observable y arranque reproducible con Docker en un comando.
+
+**Para qué sirve.** Para saber si el dato de hoy es fiable y qué pasa cuando algo se rompe: la mayoría de proyectos enseñan el camino feliz; este ensaya los incidentes.
+
+**Qué he hecho yo.** El cliente HTTP con reintentos, la carga idempotente con manifiestos y huella, la CLI (`fx ingesta`, `fx salud`), los logs JSON, los tres ensayos de incidentes con runbooks, la puerta de frescura de 26 h con vigilancia diaria y la CI con contrato vivo y escaneo de vulnerabilidades (`pip-audit`).
+
+**Decisión que puedo señalar:** Un kill real del proceso a mitad de escritura deja la partición anterior intacta y un marcador de «carga en curso»; la siguiente carga barre los temporales huérfanos al arrancar. La señal roja es ese marcador, no el último `ok` guardado.
+
+**Qué no he hecho.** No hay dbt, Power BI ni pronóstico todavía, y la salud se consulta por fichero y CLI, sin endpoint HTTP. Los tipos de cambio son de la API pública de Frankfurter.
+
+## El problema
+
+Una oficina de cambio necesita saber cuánto efectivo de cada moneda tendrá mañana cada aeropuerto. Si la ingesta de tipos de cambio falla en silencio —un servidor que devuelve 503, una respuesta lenta, un proceso muerto a mitad de escritura—, el dato «de hoy» puede ser el de ayer sin que nadie lo note.
+
+## Enfoque
+
+- **Ingesta idempotente:** bronze en Parquet particionado por proveedor y fecha, con manifiestos y huella lógica. La misma carga dos veces da el mismo estado, sin duplicados; y antes de reutilizar una partición se comprueba que el parquet existe y no está truncado.
+- **Validación que rechaza:** el dato cojo no se publica; la fecha queda `degradado` con su motivo.
+- **Salud que avisa:** `fx salud` falla si la última carga está en curso o si la salud supera 26 h sin una carga `ok`; un workflow diario reingiere ayer en vivo y exige salud fresca.
+- **Arranque en un comando:** `docker compose up --build` deja las tres particiones publicadas y la salud en `ok`.
+- **CI:** contrato vivo contra la API real, build de imagen y `pip-audit` sin vulnerabilidades conocidas.
+
+## Cómo se mide: incidentes ensayados
+
+- **D1, servidor que falla:** un servidor local real devuelve 503, espera más que el timeout del cliente y responde lento. Medido: 503 → `error` en ~9,1 s (9 peticiones, reintentos reales con backoff); timeout → `error` en ~9,1 s; lento → `ok` en ~4,5 s; vuelta a `ok` en ~0,01–0,02 s con el bronze intacto, verificado por lectura.
+- **D2, respuesta incompleta:** un 200 sin una divisa hace fallar solo a ese proveedor, sin partición parcial.
+- **D3, kill real:** se mata el proceso a mitad de escritura, con un temporal abierto a la vista. La partición anterior sobrevive byte a byte, el marcador queda presente y la siguiente carga barre el huérfano. **RPO 0** (no se pierde nada publicado) y **RTO de 0,03–0,06 s** sobre el ejemplo de 9 filas.
+- **Volumen creíble:** backfill vivo de 365 días (738 particiones, 2.268 filas, 3,91 MB en ~5 min, a ~3,7 peticiones/s). Matado a mitad (44 fechas hechas) y reanudado el mismo rango: estado final idéntico al de la carga sin interrumpir, 738/738 particiones y mismas huellas → **RPO 0**; el peor caso (disco perdido) se rehace en ~5 min, porque manda la re-descarga: la huella ahorra escritura, no red.
+- **Puertas:** 76 pruebas en verde más el contrato vivo contra la API real, `ruff` limpio, validación de diseño 23/23 y `pip-audit` sin vulnerabilidades.
+
+## Estado real
+
+**Hecho y comprobable:** ingesta, salud, los tres ensayos, el backfill de un año con kill y reanudación, Docker en un comando y CI escrita (su primera corrida en GitHub la activa la publicación de la rama).
+
+**Límite honesto:** una fecha del backfill (2026-05-31) quedó `degradado` por causa determinista de la fuente —un banco publicó un tipo con 6 días de antigüedad y la política admite hasta 5— y así debe quedar hasta que la fuente corrija. La salud en fichero conserva el `ok` anterior tras un kill; la señal roja es el marcador de carga en curso.

@@ -1,0 +1,29 @@
+---
+type: "tab"
+lang: "en"
+project: "compra-alimentacion"
+tab: "emparejar"
+label: "Matching products"
+order: 3
+---
+
+## The problem
+
+Comparing prices across 7 chains requires knowing that "the same" milk really is the same. The barcode (EAN) guarantees it, but only 42.1% of the catalogue carries one (26,235 of 62,309 products; Alcampo, Aldi and Lupa publish none). The rest is matched by text, and an error there becomes a false saving.
+
+## What it does
+
+A pair bank with barcode ground truth: 1,839 same-EAN pairs across two chains and 7,853 hard negatives (same brand and format, different EAN). Threshold chosen on a fitting split and measured on a held-out split, with 8 fully local methods: Merke's current rules, rapidfuzz, word and character TF-IDF, LSA, a small multilingual neural embedding (`multilingual-e5-small`) and a hybrid with a format veto. The split isolates pairs, not products (82.8% of test EANs also appear in fitting); since only one global threshold per method is fitted, the practical bias is small.
+
+## Result
+
+- **As a decider, the small neural model does not beat the rules**: F1 0.55 versus 0.64. The embedding saturates and cannot tell apart the variety that changes the product (it scores above 0.85 similarity for every confusable same-brand, same-format pair).
+- **As a retriever, it helps**: the hybrid puts the right product first in **64%** of same-product searches in another chain, versus 50% for the rules alone. Vectors propose; the rest decides.
+- At a high rule threshold, about **1,700 of the 36,074 no-EAN products become auto-matchable**, with a realistic precision **estimated at ~81%** (not 93%): simulating the rule as-is on 2,000 products with the EAN hidden gave 91 auto-links, 74 correct. Another ~6,500 sit in a grey zone, for review or to leave unlinked.
+- The 36 hand-read "EAN conflicts" were mostly the same product with brand, format or pack misparsed by one chain, not reused barcodes.
+
+## Limits
+
+- The bank only covers chains with EANs: cross-chain own-brand equivalents remain unmeasured, and they are 56% of the catalogue.
+- The large neural model that worked in September (`bge-m3`) has not been re-evaluated on this bank.
+- No vector channel switches on without a one-to-one assignment shared across channels: without it, 861 assignment conflicts were measured.
