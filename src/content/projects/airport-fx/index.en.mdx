@@ -1,0 +1,73 @@
+---
+type: project
+lang: en
+title: airport-fx
+description: 'An exchange-rate data platform you can break and recover: idempotent
+  ingestion, rehearsed incidents, health with alerts and CI with a live contract.'
+tagline: A data platform you can break and recover, with the incidents rehearsed.
+repo: https://github.com/ErDeivih/airport-fx-data-platform
+image: /projects/airport-fx/ensayos.png
+imageAlt: Terminal output from the airport-fx incident drills, all green
+color: '#0e7490'
+status: active
+year: '2026'
+role: 'Personal project: data platform, ingestion and DevOps'
+highlight: 'A 365-day backfill killed halfway and resumed: identical state, RPO 0; 76 tests and a live contract against the real API.'
+tags:
+- data ingestion
+- DevOps
+- observability
+- data quality
+stack:
+- Python
+- Parquet
+- Docker
+- GitHub Actions
+- uv
+order: 8
+featured: false
+captures:
+- src: /projects/airport-fx/ensayos.png
+  alt: Terminal output of the three airport-fx incident drills, all passing
+  caption: 'The three drills (failing server, incomplete response and a real kill) green, with their measured timings.'
+clave: 'Idempotent, recoverable daily exchange-rate ingestion: killing the process midway neither loses nor duplicates data.'
+thumb: /projects/airport-fx/thumb.png
+---
+
+## What it is, what it is for and what I built
+
+**What it is.** An exchange-rate data platform (ECB plus two central banks via Frankfurter) built to be operated: daily ingestion, semantic validation, a partitioned Parquet bronze layer with a logical fingerprint, observable health and one-command reproducible startup with Docker.
+
+**What it is for.** To know whether today's data is sound and what happens when something breaks: most projects show the happy path; this one rehearses the incidents.
+
+**What I built.** The HTTP client with retries, the idempotent load with manifests and fingerprints, the CLI (`fx ingesta`, `fx salud`), JSON logs, the three incident drills with runbooks, the 26 h freshness gate with daily watching, and CI with a live contract and vulnerability scanning (`pip-audit`).
+
+**Decision I can point to:** A real kill of the process mid-write leaves the previous partition intact and a "load in progress" marker; the next load sweeps orphan temp files at startup. The red signal is that marker, not the last saved `ok`.
+
+**What I did not do.** There is no dbt, Power BI or forecasting yet, and health is queried by file and CLI, with no HTTP endpoint. Exchange rates come from the public Frankfurter API.
+
+## The problem
+
+A currency exchange office needs to know how much cash of each currency each airport will need tomorrow. If exchange-rate ingestion fails silently — a server returning 503, a slow response, a process killed mid-write — "today's" data can be yesterday's without anyone noticing.
+
+## Approach
+
+- **Idempotent ingestion:** a Parquet bronze layer partitioned by provider and date, with manifests and a logical fingerprint. The same load twice yields the same state, with no duplicates; and before reusing a partition it checks that the parquet exists and is not truncated.
+- **Validation that rejects:** bad data is not published; the date stays `degraded` with its reason.
+- **Health that alerts:** `fx salud` fails if the last load is still in progress or health is older than 26 h without an `ok` load; a daily workflow re-ingests yesterday live and demands fresh health.
+- **One-command startup:** `docker compose up --build` publishes the three partitions and leaves health at `ok`.
+- **CI:** a live contract against the real API, an image build and `pip-audit` with no known vulnerabilities.
+
+## How it is measured: rehearsed incidents
+
+- **D1, failing server:** a real local server returns 503, waits past the client's timeout, and answers slowly. Measured: 503 → `error` in ~9.1 s (9 requests, real retries with backoff); timeout → `error` in ~9.1 s; slow → `ok` in ~4.5 s; back to `ok` in ~0.01–0.02 s with the bronze intact, verified by reading it back.
+- **D2, incomplete response:** a 200 missing one currency fails only that provider, with no partial partition.
+- **D3, real kill:** the process is killed mid-write, with a temp file visibly open. The previous partition survives byte for byte, the marker stays present, and the next load sweeps the orphan. **RPO 0** (nothing published is lost) and **RTO of 0.03–0.06 s** on the 9-row example.
+- **Credible volume:** a live 365-day backfill (738 partitions, 2,268 rows, 3.91 MB in ~5 min, at ~3.7 requests/s). Killed halfway (44 dates done) and resumed over the same range: final state identical to the uninterrupted load, 738/738 partitions and the same fingerprints → **RPO 0**; the worst case (lost disk) redoes in ~5 min, because the re-download dominates: the fingerprint saves writing, not network.
+- **Gates:** 76 tests green plus the live contract against the real API, clean `ruff`, design validation 23/23 and `pip-audit` with no vulnerabilities.
+
+## Real state
+
+**Done and verifiable:** ingestion, health, the three drills, the one-year backfill with kill and resume, one-command Docker and written CI (its first GitHub run activates when the branch is published).
+
+**Honest limit:** one backfill date (2026-05-31) stayed `degraded` for a deterministic source reason — one bank published a rate 6 days old and policy allows up to 5 — and it must stay that way until the source fixes it. File-based health keeps the previous `ok` after a kill; the red signal is the in-progress marker.
