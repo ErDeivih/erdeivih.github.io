@@ -19,4 +19,4 @@ Files use AES-256-GCM encryption and the document key is protected with RSA-OAEP
 
 ## Project environment
 
-Docker Compose brings the prototype's components together (frontend, backend, PostgreSQL and the local Hardhat network), including its development network. Today, `docker compose up` fails on a clean clone: `Dockerfile.backend.v2` copies `backend/scripts`, which is not in the repository. The [repository](https://github.com/ErDeivih/DocumentChain) documents the architecture and how to reproduce it via the manual route.
+Docker Compose brings the prototype's components together (frontend, backend, PostgreSQL, IPFS and a local Anvil node with persistent state) and deploys the contract and demo data on startup: `docker compose up --build` gets everything ready on a clean clone. The [repository](https://github.com/ErDeivih/DocumentChain) documents the architecture and startup.

@@ -18,4 +18,4 @@ El cifrado del archivo utiliza AES-256-GCM y la clave del documento se protege c
 
 ## Entorno del proyecto
 
-Docker Compose reúne las piezas del prototipo (frontend, backend, PostgreSQL y la red local de Hardhat), incluida la red de desarrollo. Hoy, `docker compose up` falla en un clon limpio: el `Dockerfile.backend.v2` copia `backend/scripts`, que no está en el repositorio. La documentación del [repositorio](https://github.com/ErDeivih/DocumentChain) describe la arquitectura y cómo reproducirla por la ruta manual.
+Docker Compose reúne las piezas del prototipo (frontend, backend, PostgreSQL, IPFS y un nodo local Anvil con el estado persistente) y despliega el contrato y los datos de demostración al arrancar: `docker compose up --build` deja todo listo en un clon limpio. El [repositorio](https://github.com/ErDeivih/DocumentChain) documenta la arquitectura y el arranque.

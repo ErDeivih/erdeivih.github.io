@@ -87,44 +87,24 @@ branch.
 fail (archiving and unarchiving a document that was already in that state). See the "The thesis" tab
 for details.
 
-## Requirements and two ways to install it
-
-**Manual route (the one used for the screenshots):** Node 20 or later (tested with Node 24),
-PostgreSQL 16 and Git. The backend needs a database and a `.env` file with `DATABASE_URL`, the JWT
-secrets and the admin bootstrap secret; the frontend is Vite and consumes the API through `/api`.
-
-**Docker route (documented by the repository):** Docker Desktop and Git; `docker compose up -d
---build` attempts to start the database, local chain, backend and frontend (the compose file points
-IPFS at Pinata). **On a clean clone it fails today**: `Dockerfile.backend.v2` copies
-`backend/scripts`, which is not in the repository, and the Prisma Client from the builder's
-`node_modules`. A local `readme-portfolio` branch holds the fixes (README, version upload, revocation
-and verification) and is not published yet.
-
-The **repository README** ([github.com/ErDeivih/DocumentChain](https://github.com/ErDeivih/DocumentChain#readme))
-is the reference for exact installation and requirements, although the local `readme-portfolio`
-branch updates it. The published README mentions two test users (`admin`/`Admin1234` and
-`david`/`David1234`); there is no seed in the repository and in the run tested here the database was
-empty, so the account was created from the registration form.
-
 ## How to try it locally
 
-The public repository contains the full application. These are the steps from the 11 Dec 2026 run
-used for the screenshots (Node 24 and PostgreSQL 16; Node 20 or later works):
+All you need is **Docker Desktop** and Git. The repository starts in one command and ships with demo data:
 
-1. **Database and chain**: PostgreSQL 16 with a `documentchain` database and a user with
-   permissions, plus a Hardhat node with the contract deployed. In the screenshots both ran in
-   Docker.
-2. **IPFS**: a Kubo node in Docker; the compose file points to Pinata by default, which needs an
-   account.
-3. **Backend**: `cd backend && npm ci`; copy `.env.example` to `.env` and adjust `DATABASE_URL`;
-   `npx prisma generate`, `npx prisma db push`, `npm run build`, `node dist/index.js` (port 3000).
-4. **Frontend**: `cd frontend && npm ci` and `node node_modules/vite/bin/vite.js --host 127.0.0.1`
-   (port 5173, proxying `/api` to the backend).
-5. Open `http://127.0.0.1:5173/` and create an account from the registration form.
+```bash
+git clone https://github.com/ErDeivih/DocumentChain.git
+cd DocumentChain
+docker compose up --build      # or iniciar.cmd / iniciar.ps1 / iniciar.sh
+```
 
-The repository's `docker compose` does not start everything at once on a clean clone because of the
-Dockerfile failure described above; the local `readme-portfolio` branch collects the fixes. Exact
-step-by-step installation and requirements live in the repository README.
+It starts PostgreSQL, a local blockchain node (Anvil) with the contract deployed automatically, IPFS, the backend and the web app, and prints the address to open. The first run takes about 5 minutes (downloads and images); later runs, about a minute and a half.
+
+- **Demo user:** `demo` / `Demo1234!`, with a two-version document already registered on chain, so history and verification show up straight away.
+- **No MetaMask needed:** the demo signs with a test account from the local node. MetaMask is still supported.
+- **The chain persists** across restarts; verification checks against the chain, and startup warns if the database and the chain do not match.
+- **Checked:** start from a clean clone, 20 of 20 automated checks (`verify-demo.js`) and the full browser walkthrough: sign in, view versions, verify an authentic and a tampered document, upload and version.
+
+It is a demo for your own machine: ports only listen on `127.0.0.1`. The [README](https://github.com/ErDeivih/DocumentChain#readme) covers the two-minute walkthrough, how to stop, resume and wipe, and common problems.
 
 ## Approach and what it does not
 

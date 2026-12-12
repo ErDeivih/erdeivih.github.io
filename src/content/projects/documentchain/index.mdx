@@ -86,43 +86,24 @@ maqueta; el código que se ve es el del repositorio público más las correccion
 y fallan 2 (archivar y desarchivar un documento que ya estaba en ese estado). El detalle está en la
 pestaña «El TFG».
 
-## Requisitos y dos formas de instalarlo
-
-**Ruta manual (la que se usó en las capturas):** Node 20 o superior (probado con Node 24),
-PostgreSQL 16 y Git. El backend necesita una base de datos y un fichero `.env` con `DATABASE_URL`,
-los secretos JWT y el secreto de alta de administrador; el frontend es Vite y consume la API por
-`/api`.
-
-**Ruta Docker (la que documenta el repositorio):** Docker Desktop y Git; `docker compose up -d
---build` intenta levantar base de datos, cadena local, backend y frontend (el compose apunta a
-Pinata para IPFS). **En un clon limpio hoy falla**: el `Dockerfile.backend.v2` copia
-`backend/scripts`, que no está en el repositorio, y el Prisma Client desde el `node_modules` del
-equipo que construye. Hay una rama local `readme-portfolio` con las correcciones (README, subida de
-versiones, revocación y verificación) que todavía no está publicada.
-
-El **README del repositorio** ([github.com/ErDeivih/DocumentChain](https://github.com/ErDeivih/DocumentChain#readme))
-es la referencia de instalación y requisitos exactos, aunque la rama local `readme-portfolio` lo
-actualiza. El README publicado menciona dos usuarios de prueba (`admin`/`Admin1234` y
-`david`/`David1234`); no hay semilla en el repositorio y en la ejecución probada la base estaba
-vacía, así que la cuenta se creó desde el formulario de registro.
-
 ## Cómo probarlo en local
 
-El repositorio público trae la aplicación completa. Estos pasos son los de la ejecución del
-11/12/2026 con la que se tomaron las capturas (Node 24 y PostgreSQL 16; sirve Node 20 o superior):
+Solo hace falta **Docker Desktop** y Git. El repositorio arranca entero con un comando y viene con datos de demostración:
 
-1. **Base de datos y cadena**: PostgreSQL 16 con una base `documentchain` y un usuario con permiso,
-   y un nodo Hardhat con el contrato desplegado. En las capturas, ambos iban en Docker.
-2. **IPFS**: un nodo Kubo en Docker; el compose apunta a Pinata por defecto, que pide cuenta.
-3. **Backend**: `cd backend && npm ci`; copiar `.env.example` a `.env` y ajustar `DATABASE_URL`;
-   `npx prisma generate`, `npx prisma db push`, `npm run build`, `node dist/index.js` (puerto 3000).
-4. **Frontend**: `cd frontend && npm ci` y `node node_modules/vite/bin/vite.js --host 127.0.0.1`
-   (puerto 5173, con proxy `/api` al backend).
-5. Abrir `http://127.0.0.1:5173/` y crear una cuenta desde el registro.
+```bash
+git clone https://github.com/ErDeivih/DocumentChain.git
+cd DocumentChain
+docker compose up --build      # o iniciar.cmd / iniciar.ps1 / iniciar.sh
+```
 
-El `docker compose` del repositorio no arranca todo de una vez en un clon limpio por el fallo del
-Dockerfile descrito arriba; la rama local `readme-portfolio` recoge las correcciones. La instalación
-paso a paso con requisitos exactos vive en el README del repositorio.
+Levanta PostgreSQL, un nodo blockchain local (Anvil) con el contrato desplegado automáticamente, IPFS, el backend y la web, y al terminar muestra la dirección que hay que abrir. La primera vez tarda unos 5 minutos (descarga e imágenes); después, un minuto y medio.
+
+- **Usuario de demo:** `demo` / `Demo1234!`, con un acta de dos versiones ya registradas en la cadena, para ver el historial y la verificación nada más entrar.
+- **Sin MetaMask:** la demo firma con una cuenta de prueba del nodo local. MetaMask sigue disponible si se quiere.
+- **La cadena se conserva** entre reinicios; la verificación comprueba contra la cadena, y el arranque avisa si la base de datos y la cadena no casan.
+- **Comprobado:** arranque desde un clon limpio, 20 de 20 comprobaciones automáticas (`verify-demo.js`) y el recorrido completo en navegador: entrar, ver versiones, verificar un documento auténtico y uno alterado, subir y versionar.
+
+Es una demo para el propio equipo: los puertos solo escuchan en `127.0.0.1`. El [README](https://github.com/ErDeivih/DocumentChain#readme) explica el recorrido de dos minutos, cómo parar, reanudar y borrar, y los problemas frecuentes.
 
 ## Enfoque y qué no
 
