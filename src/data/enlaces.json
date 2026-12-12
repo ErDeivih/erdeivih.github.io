@@ -77,11 +77,18 @@
     "comprobado": "2026-11-14T17:45:41Z"
   },
   {
-    "slug": "munipay",
-    "campo": "demo",
-    "url": "https://multas-c2fed.web.app",
+    "slug": "airport-fx",
+    "campo": "repo",
+    "url": "https://github.com/ErDeivih/airport-fx-data-platform",
     "code": 200,
-    "comprobado": "2026-11-14T17:45:41Z"
+    "comprobado": "2026-12-12T01:45:30Z"
+  },
+  {
+    "slug": "munipay",
+    "campo": "descarga",
+    "url": "https://github.com/ErDeivih/MuniPay/releases/tag/v2.0.0",
+    "code": 200,
+    "comprobado": "2026-12-12T01:45:30Z"
   },
   {
     "slug": "munipay",
