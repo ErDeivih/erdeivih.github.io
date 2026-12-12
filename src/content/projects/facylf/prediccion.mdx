@@ -1,0 +1,33 @@
+---
+type: "tab"
+project: "facylf"
+tab: "prediccion"
+label: "Predicción"
+order: 2
+---
+
+## El problema
+
+¿Se puede predecir el resultado del fútbol popular de Castilla y León y Extremadura mejor que diciendo «gana el local»? La base tiene 328.100 partidos; esta pestaña mide si un modelo acierta más que la referencia tonta, sin ver el futuro.
+
+## Qué hace
+
+Un modelo ligero de refuerzo por gradientes (HistGradientBoosting) con Elo secuencial por club, descanso desde el último partido, momento de la temporada y goles esperados Poisson. Entrena con 2019-20 a 2023-24 (121.692 partidos) y predice 103.693 partidos de 2024-25 y 2025-26 caminando hacia adelante: cada predicción usa solo datos anteriores a su fecha, o del mismo día.
+
+## Cómo se mide
+
+Validación temporal estricta sobre esas dos temporadas. La medida principal es el log-loss (menor es mejor) frente a las frecuencias históricas —predecir siempre 48,9 % local, 10,9 % empate, 40,2 % visitante— con intervalos por bootstrap de grupos. Corte de datos: 11/12/2026.
+
+- **Log-loss: 0,9115 del modelo frente a 0,9576 de frecuencias** — una ventaja de 0,046 (IC95 % 0,041–0,051 por grupos).
+- **Acierto: 55,9 % frente a 48,9 %** de la base.
+- Calibración correcta: ECE ≈ 0,01 (sin garantía de «≤ 0,01» según el tipo de grupos que se usen). Reajustar las probabilidades con los datos de 2024-25 y medir en 2025-26 no mejoró nada (−0,00002): el modelo ya sale calibrado.
+- El clásico Poisson con Dixon-Coles **pierde contra la base** (0,9848). El titular es el modelo ligero, no Dixon-Coles.
+
+![Diagrama de fiabilidad: probabilidad predicha frente a frecuencia observada, pegado a la diagonal](/projects/facylf/fiabilidad.png)
+
+## Límites
+
+- **Útil desde unos 3–5 partidos previos por club**; con 1–2 la ventaja es pequeña y en la jornada 1, casi nula. Desde la jornada 6 se estabiliza.
+- El fútbol senior es lo más duro (aficionados: 51,3 % de acierto); el fútbol base, lo más predecible.
+- El empate es solo el 10,9 % de los partidos: el modelo casi nunca supera el 30 % de probabilidad de empate.
+- Revisado con ejecución real: la «fuga» del Elo del mismo día vale 0,0002 de log-loss (el 0,4 % de la ventaja) y el 0,9115 publicado es conservador.
