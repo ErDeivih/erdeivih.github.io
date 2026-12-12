@@ -1,0 +1,30 @@
+---
+type: "tab"
+lang: "en"
+project: "opofuente"
+tab: "evidencia"
+label: "Verifiable evidence"
+order: 2
+---
+
+## The problem
+
+An academy with 17,945 questions had accumulated 75 confirmed wrong keys, double-checked by reviewers, with no syllabus evidence attached when publishing. If a key is wrong, the student learns something false.
+
+## What it does
+
+Working locally over 12,066 syllabus fragments with source provenance and version, it retrieves the decisive fragment for each located disputed question and attaches it to the publication with a "doubtful key" warning. The publishing hook never touches the published key or options: it only adds the evidence and the warning, and if the map is missing it publishes anyway.
+
+## How it is measured
+
+Cross-checked review set: 36 questions with a decisive fragment (35 confirmed wrong keys and 1 correct). Retrieval uses the question stem alone — no key, options or explanation. "Recall@5" means: in how many of those 36 the decisive fragment appears among the top 5 results.
+
+- **BM25: 0.861** (95% interval: 0.713–0.939). It finds the evidence in 31 of the 36 gold cases.
+- TF-IDF: 0.583. A hybrid of both: 0.806. The BM25 and hybrid intervals overlap, so neither is claimed to beat the other.
+- Semantic search (LSA) does much worse here (0.417): the laboratory label favours lexical methods, and that bias is declared.
+
+## Result and honest limit
+
+End to end, the decisive evidence appears in **31 of 98 firm disputes (32%)**: 0.861 is recall conditional on a decisive fragment existing, not the rate over all disputes. And the bottleneck is not retrieving the fragment, but adjudicating which option it supports: the lexical detector caught only **3 of 35** wrong keys; a second rule set reached 2. A local neural cross-encoder was also tried (trained on English, run over Spanish legal text): with an aggressive threshold it caught 9, but backed the wrong key 8 times, so **it was not adopted**. The next step is adjudication with a model suited to the domain, not another retriever.
+
+This is a small sample of already-disputed hard questions: laboratory figures, not the full bank.
