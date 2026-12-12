@@ -1,0 +1,28 @@
+---
+type: "tab"
+project: "compra-alimentacion"
+tab: "emparejar"
+label: "Emparejar productos"
+order: 3
+---
+
+## El problema
+
+Comparar precios entre 7 cadenas exige saber que «la misma» leche es la misma. El código de barras (EAN) lo garantiza, pero solo lo trae el 42,1 % del catálogo (26.235 de 62.309 productos; Alcampo, Aldi y Lupa no publican ninguno). El resto se empareja por texto, y un error ahí es un ahorro falso.
+
+## Qué hace
+
+Banco de pares con verdad de código de barras: 1.839 pares del mismo EAN en dos cadenas y 7.853 negativos difíciles (misma marca y mismo formato, distinto EAN). Umbral elegido en ajuste y medido en prueba, con 8 métodos 100 % locales: las reglas actuales de Merke, rapidfuzz, TF-IDF de palabras y de caracteres, LSA, un embedding neuronal multilingüe pequeño (`multilingual-e5-small`) y un híbrido con veto de formato. La partición aísla pares, no productos (el 82,8 % de los EAN de prueba aparecen también en ajuste); como solo se ajusta un umbral global por método, el sesgo práctico es pequeño.
+
+## Resultado
+
+- **Como decisor, el neuronal pequeño no supera a las reglas**: F1 0,55 frente a 0,64. El embedding satura y no distingue la variedad que cambia el producto (da más de 0,85 de similitud a todos los pares confundibles de la misma marca y formato).
+- **Como recuperador, sí ayuda**: el híbrido acierta el primer candidato en el **64 %** de las búsquedas del mismo producto en otra cadena, frente al 50 % de las reglas solas. Los vectores proponen; el resto decide.
+- Con reglas a umbral alto salen **~1.700 productos auto-emparejables de los 36.074 sin EAN**, con una precisión realista **estimada en ~81 %** (no 93 %): simulando la regla tal cual sobre 2.000 productos con EAN oculto, 91 auto-enlaces y 74 correctos. Quedan además ~6.500 en zona gris, para revisión o para dejar sin enlazar.
+- Los 36 «conflictos de EAN» leídos a mano eran, en su mayoría, el mismo producto con la marca, el formato o el pack mal parseados por una cadena, no códigos reutilizados.
+
+## Límites
+
+- El banco solo cubre cadenas con EAN: los equivalentes de marca blanca entre cadenas quedan sin medir, y son el 56 % del catálogo.
+- El modelo neuronal grande que funcionó en septiembre (`bge-m3`) no se ha re-evaluado en este banco.
+- Ningún canal vectorial se enciende sin reparto uno a uno compartido entre canales: sin él se midieron 861 conflictos de asignación.

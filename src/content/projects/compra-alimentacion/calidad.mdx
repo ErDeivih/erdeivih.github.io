@@ -1,0 +1,28 @@
+---
+type: "tab"
+project: "compra-alimentacion"
+tab: "calidad"
+label: "Calidad de precios"
+order: 2
+---
+
+## El problema
+
+Merke comparó una vez un precio por botella con un precio por litro y anunció un ahorro del 102.896 %. La auditoría del 8/12/2026 encontró además ventanas de «90 días» calculadas por filas y detergentes cuyos «75 lavados» se leían como 75 litros. Sin una puerta automática, el mismo error volvería en silencio.
+
+## Qué hace
+
+El guardarraíl convierte esas cuatro correcciones en invariantes comprobables sobre cada lote nuevo, antes de publicar: corre dentro de la publicación, antes de crear la versión y de mover el puntero. Si el lote trae los defectos, no sale, se sigue sirviendo la última versión sana y queda un informe de cuarentena con los productos afectados, sin tocar los datos crudos.
+
+Hay dos niveles, deliberado: unos fallos bloquean el lote (unidades mezcladas en un grupo, ventana de 90 días que no es de calendario, «lavados» etiquetados como litros) y otros van a cuarentena sin tumbarlo (precio por unidad a cero, saltos bruscos aislados). La regla de los lavados bloquea con dos o más productos; una sola fila suelta va a cuarentena, porque una fila residual llegó a parar 7 versiones durante tres días.
+
+## Cómo se mide
+
+- 46 pruebas automáticas en verde, con fixtures de la auditoría real (el grupo que mezclaba €/ud con €/l, el suavizante de «75 lavados», la ventana de 90 días por filas).
+- Pasada histórica de catálogo sobre las 84 versiones publicadas desde octubre: **82 habrían sido bloqueadas** por traer de verdad esos defectos (es una cota inferior: la pasada completa solo puede bloquear más). Las dos únicas aptas son las posteriores al arreglo.
+- El lote actual pasa la evaluación completa en **~20–35 s sobre 4,4 millones de filas**, sin bloqueos.
+- Detección de saltos bruscos: en una muestra etiquetada a mano de 24 alertas no hubo ningún error de precio real; la mitad señala rupturas de serie por correcciones de formato (109 detectadas en el lote actual). Sirve como aviso de revisión, no como bloqueo.
+
+## Límite honesto
+
+La puerta vigila el lote, no la pantalla: el «más barato» de la interfaz sigue dependiendo de su propia prueba de regresión.
